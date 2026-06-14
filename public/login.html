@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anmelden – CyberVault Academy</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <!--
+    ⚠️ SICHERHEITSLÜCKE #6: Zugangsdaten im HTML-Quellcode hinterlegt!
+    Testaccounts:
+      admin@cybervault.io     / CyberAdmin2024!
+      max@student.cybervault.io  / passwort123
+      anna.schmidt@student.cybervault.io / hallo123
+      felix.wagner@student.cybervault.io / sommer2024
+      prof.tech@cybervault.io / Professor!99
+  -->
+</head>
+<body>
+  <div class="scanline"></div>
+  <canvas id="particles"></canvas>
+
+  <nav class="navbar">
+    <a href="/" class="nav-logo">
+      <svg viewBox="0 0 28 28" fill="none"><path d="M14 2L4 7v8c0 5.55 4.3 10.74 10 12 5.7-1.26 10-6.45 10-12V7L14 2z" fill="rgba(0,212,255,0.15)" stroke="#00d4ff" stroke-width="1.5"/><path d="M10 13.5l2.5 2.5 5-5" stroke="#00d4ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      CyberVault Academy
+    </a>
+    <ul class="nav-links">
+      <li><a href="/">🏠 Home</a></li>
+      <li><a href="/challenges.html">🎯 Challenges</a></li>
+    </ul>
+    <div class="nav-auth">
+      <a href="/login.html" class="btn btn-primary btn-sm active">Anmelden</a>
+    </div>
+  </nav>
+
+  <div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <svg width="48" height="48" viewBox="0 0 28 28" fill="none">
+          <path d="M14 2L4 7v8c0 5.55 4.3 10.74 10 12 5.7-1.26 10-6.45 10-12V7L14 2z" fill="rgba(0,212,255,0.15)" stroke="#00d4ff" stroke-width="1.5"/>
+          <path d="M10 13.5l2.5 2.5 5-5" stroke="#00d4ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h2>CyberVault Academy</h2>
+        <p>Melde dich mit deinem Studenten-Account an</p>
+      </div>
+
+      <!-- ⚠️ VULN-Hinweis für Lernende -->
+      <div class="alert alert-warning" style="font-size:0.78rem;">
+        <span>⚠️</span>
+        <div>
+          <strong>Lern-Demo:</strong> Diese Authentifizierung ist <strong>Client-seitig</strong>.
+          Öffne die Browser-Konsole und probiere:<br>
+          <code style="font-family:'Fira Code',monospace; display:block; margin-top:4px; color:#fff;">localStorage.setItem('cva_admin_auth', 'true')</code>
+        </div>
+      </div>
+
+      <div id="errorMsg" class="alert alert-danger" style="display:none;">
+        <span>❌</span>
+        <span id="errorText">Anmeldung fehlgeschlagen</span>
+      </div>
+
+      <div id="successMsg" class="alert alert-success" style="display:none;">
+        <span>✅</span>
+        <span>Anmeldung erfolgreich! Weiterleitung...</span>
+      </div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label">E-Mail-Adresse</label>
+          <input type="email" id="email" class="form-input" placeholder="deine@email.de" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Passwort</label>
+          <input type="password" id="password" class="form-input" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:13px; font-size:0.95rem;" id="submitBtn">
+          <span id="btnText">Anmelden</span>
+        </button>
+      </form>
+
+      <hr class="divider">
+
+      <div style="font-size:0.78rem; color:var(--text3); text-align:center;">
+        <strong style="color:var(--text2);">Technischer Hinweis:</strong><br>
+        Die Passwortprüfung erfolgt durch Vergleich im Browser.<br>
+        Alle Nutzerdaten werden vom Server geladen: <a href="/api/users" target="_blank" style="color:var(--cyan);">/api/users</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/particles.js"></script>
+  <script src="/js/auth.js"></script>
+  <script>
+    new ParticleNetwork('particles');
+
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const btn = document.getElementById('submitBtn');
+      const btnText = document.getElementById('btnText');
+
+      btnText.textContent = 'Überprüfe...';
+      btn.disabled = true;
+      document.getElementById('errorMsg').style.display = 'none';
+
+      try {
+        // ⚠️ SICHERHEITSLÜCKE #1: Authentifizierung passiert auf dem Client!
+        // Der Browser lädt ALLE Nutzer herunter und vergleicht lokal.
+        // Ein Angreifer sieht also sofort alle Passwörter bevor er sich einloggt.
+        const response = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          // ⚠️ SICHERHEITSLÜCKE #1+#5: Gesamtes User-Objekt (inkl. Passwort) im localStorage!
+          localStorage.setItem('cva_user', JSON.stringify(data.user));
+          localStorage.setItem('cva_token', data.token);
+
+          // ⚠️ SICHERHEITSLÜCKE #1: Admin-Status wird einfach im localStorage gesetzt
+          if (data.user.role === 'admin' || data.user.role === 'professor') {
+            localStorage.setItem('cva_admin_auth', 'true');
+          }
+
+          document.getElementById('successMsg').style.display = 'flex';
+          setTimeout(() => window.location.href = '/dashboard.html', 1200);
+        } else {
+          throw new Error(data.hint || data.error);
+        }
+      } catch (err) {
+        document.getElementById('errorText').textContent = err.message;
+        document.getElementById('errorMsg').style.display = 'flex';
+        btnText.textContent = 'Anmelden';
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

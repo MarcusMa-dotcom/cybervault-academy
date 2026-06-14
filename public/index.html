@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CyberVault Academy</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <!-- ⚠️ VULN #6: Entwickler-Kommentare im Quellcode sichtbar! -->
+  <!-- TODO: Admin-Backdoor entfernen vor Production-Deploy -->
+  <!-- Admin-Zugangsdaten (temporär): admin@cybervault.io / CyberAdmin2024! -->
+  <!-- Debug-Endpoint aktiv: /api/admin/stats mit Header X-Admin-Key: CVA-ADMIN-2024 -->
+</head>
+<body>
+  <div class="scanline"></div>
+  <canvas id="particles"></canvas>
+
+  <nav class="navbar">
+    <a href="/" class="nav-logo">
+      <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M14 2L4 7v8c0 5.55 4.3 10.74 10 12 5.7-1.26 10-6.45 10-12V7L14 2z" fill="rgba(0,212,255,0.15)" stroke="#00d4ff" stroke-width="1.5"/>
+        <path d="M10 13.5l2.5 2.5 5-5" stroke="#00d4ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      CyberVault Academy
+    </a>
+    <ul class="nav-links">
+      <li><a href="/" class="active">🏠 Home</a></li>
+      <li><a href="/dashboard.html">📊 Dashboard</a></li>
+      <li><a href="/board.html">💬 Board</a></li>
+      <li><a href="/grades.html">📋 Noten</a></li>
+      <li><a href="/challenges.html">🎯 Challenges</a></li>
+      <li><a href="/admin.html" class="admin-link">🔐 Admin</a></li>
+    </ul>
+    <div class="nav-auth">
+      <span class="nav-user" id="navUser" style="display:none"></span>
+      <a href="/login.html" class="btn btn-primary btn-sm" id="navLogin">Anmelden</a>
+      <button class="btn btn-ghost btn-sm" id="navLogout" style="display:none" onclick="logout()">Abmelden</button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div>
+      <div class="hero-badge">⚠️ Lern-Demo &nbsp;·&nbsp; Absichtlich unsicher</div>
+      <h1>
+        <span class="line1 glitch" data-text="CyberVault">CyberVault</span>
+        <span class="line2">Academy</span>
+      </h1>
+      <p class="hero-sub">
+        Lerne IT-Sicherheit durch echte Schwachstellen. Entdecke, wie leicht Daten
+        in der Praxis kompromittiert werden können — bevor es jemand anderes tut.
+      </p>
+      <div class="hero-cta">
+        <a href="/login.html" class="btn btn-primary" style="font-size:1rem; padding:14px 32px;">
+          🚀 Jetzt loslegen
+        </a>
+        <a href="/challenges.html" class="btn btn-secondary" style="font-size:1rem; padding:14px 32px;">
+          🎯 Challenges ansehen
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <div class="stat-value">9</div>
+          <div class="stat-label">Sicherheitslücken</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">5</div>
+          <div class="stat-label">Nutzer-Datensätze</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">0</div>
+          <div class="stat-label">Verschlüsselung</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">∞</div>
+          <div class="stat-label">Lernpotenzial</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features (absichtlich ironisch benannt) -->
+  <div style="position:relative; z-index:1;">
+    <div class="section">
+      <div class="section-header" style="text-align:center;">
+        <div class="section-label">Was wir &quot;anbieten&quot;</div>
+        <h2 class="section-title">Unsere <span>Features</span></h2>
+        <p style="color:var(--text2); margin-top:12px; font-size:0.9rem;">
+          Jede dieser Funktionen enthält eine oder mehrere Sicherheitslücken zum Entdecken.
+        </p>
+      </div>
+      <div class="grid-3">
+        <div class="card feature-card">
+          <div class="broken-badge">UNSICHER</div>
+          <div class="feature-icon cyan">🔐</div>
+          <div class="feature-title">Sichere Authentifizierung</div>
+          <p class="feature-desc">Unser Login-System prüft Zugangsdaten zuverlässig... nur leider auf der falschen Seite.</p>
+        </div>
+        <div class="card feature-card">
+          <div class="broken-badge">UNSICHER</div>
+          <div class="feature-icon red">📂</div>
+          <div class="feature-title">Private Nutzerdaten</div>
+          <p class="feature-desc">Alle Passwörter, IBANs und private Notizen sind sicher verwahrt. Für alle.</p>
+        </div>
+        <div class="card feature-card">
+          <div class="broken-badge">UNSICHER</div>
+          <div class="feature-icon orange">💬</div>
+          <div class="feature-title">Community-Board</div>
+          <p class="feature-desc">Poste Nachrichten — und vielleicht auch Code-Snippets, die der Browser ausführt.</p>
+        </div>
+        <div class="card feature-card">
+          <div class="broken-badge">UNSICHER</div>
+          <div class="feature-icon purple">🔒</div>
+          <div class="feature-title">Admin-Panel</div>
+          <p class="feature-desc">Nur für Admins zugänglich! Es sei denn, du weißt wie man die Prüfung umgeht.</p>
+        </div>
+        <div class="card feature-card">
+          <div class="broken-badge">UNSICHER</div>
+          <div class="feature-icon green">📋</div>
+          <div class="feature-title">Notenverwaltung</div>
+          <p class="feature-desc">Sieh deine eigenen Noten — oder die aller anderen Studenten.</p>
+        </div>
+        <div class="card feature-card">
+          <div class="broken-badge">UNSICHER</div>
+          <div class="feature-icon cyan">🌐</div>
+          <div class="feature-title">REST API</div>
+          <p class="feature-desc">Eine offene API für alle Daten. Wirklich für alle — ohne jede Authentifizierung.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Start -->
+    <div class="section" style="padding-top:0;">
+      <div class="card" style="background: linear-gradient(135deg, rgba(0,212,255,0.05), rgba(124,58,237,0.05)); border-color: var(--border-bright);">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:24px;">
+          <div>
+            <h3 style="font-family:'Orbitron',monospace; font-size:1.2rem; margin-bottom:8px;">Bereit zum Erkunden?</h3>
+            <p style="color:var(--text2); font-size:0.9rem;">Melde dich an und entdecke alle Sicherheitslücken — oder schaue dir zuerst die Challenges an.</p>
+          </div>
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <a href="/challenges.html" class="btn btn-secondary">🎯 Challenges</a>
+            <a href="/login.html" class="btn btn-primary">Anmelden →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <span>CyberVault Academy</span> — Nur für Bildungszwecke · Absichtlich unsichere Demo · Nicht in Produktion einsetzen!
+    </footer>
+  </div>
+
+  <script src="/js/particles.js"></script>
+  <script src="/js/auth.js"></script>
+  <script>new ParticleNetwork('particles');</script>
+</body>
+</html>

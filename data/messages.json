@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "author": "Dr. Admin System",
+    "content": "Willkommen bei CyberVault Academy! 🚀 Viel Spaß beim Lernen.",
+    "timestamp": "2024-01-15T09:00:00Z"
+  },
+  {
+    "id": 2,
+    "author": "Prof. Dr. Sarah Tech",
+    "content": "Reminder: Die Prüfung IT-Security 101 findet am <b>15. Februar</b> statt. Themen: Kryptographie, Netzwerksicherheit, OWASP Top 10.",
+    "timestamp": "2024-01-15T10:30:00Z"
+  },
+  {
+    "id": 3,
+    "author": "Max Mustermann",
+    "content": "Hat jemand Notizen zu Kapitel 4? Ich stecke bei asymmetrischer Verschlüsselung fest 😅",
+    "timestamp": "2024-01-15T14:00:00Z"
+  },
+  {
+    "id": 4,
+    "author": "Anna Schmidt",
+    "content": "Max, ich schicke dir meine Notizen! Die Erklärung mit dem RSA-Schloss-Analogie hat mir sehr geholfen.",
+    "timestamp": "2024-01-15T14:15:00Z"
+  }
+]

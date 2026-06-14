@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard – CyberVault Academy</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="scanline"></div>
+  <canvas id="particles" style="opacity:0.3;"></canvas>
+
+  <nav class="navbar">
+    <a href="/" class="nav-logo">
+      <svg viewBox="0 0 28 28" fill="none"><path d="M14 2L4 7v8c0 5.55 4.3 10.74 10 12 5.7-1.26 10-6.45 10-12V7L14 2z" fill="rgba(0,212,255,0.15)" stroke="#00d4ff" stroke-width="1.5"/><path d="M10 13.5l2.5 2.5 5-5" stroke="#00d4ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      CyberVault Academy
+    </a>
+    <ul class="nav-links">
+      <li><a href="/">🏠 Home</a></li>
+      <li><a href="/dashboard.html" class="active">📊 Dashboard</a></li>
+      <li><a href="/board.html">💬 Board</a></li>
+      <li><a href="/grades.html">📋 Noten</a></li>
+      <li><a href="/challenges.html">🎯 Challenges</a></li>
+      <li><a href="/admin.html" class="admin-link">🔐 Admin</a></li>
+    </ul>
+    <div class="nav-auth">
+      <span class="nav-user" id="navUser" style="display:none;"></span>
+      <button class="btn btn-ghost btn-sm" id="navLogout" onclick="logout()">Abmelden</button>
+    </div>
+  </nav>
+
+  <div class="main-layout">
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Navigation</div>
+        <a href="/dashboard.html" class="sidebar-link active"><span>📊</span> Dashboard</a>
+        <a href="/board.html" class="sidebar-link"><span>💬</span> Community Board</a>
+        <a href="/grades.html" class="sidebar-link"><span>📋</span> Meine Noten</a>
+        <a href="/challenges.html" class="sidebar-link"><span>🎯</span> Challenges</a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Kurs-Material</div>
+        <a href="/handbuch.html" target="_blank" class="sidebar-link"><span>📖</span> Handbuch (HTML)</a>
+        <a href="/Arbeitsblatt_IT-Sicherheit.pdf" target="_blank" class="sidebar-link"><span>📄</span> Arbeitsblatt PDF</a>
+        <a href="#" class="sidebar-link"><span>🔑</span> Kryptographie</a>
+        <a href="#" class="sidebar-link"><span>🌐</span> Netzwerksicherheit</a>
+        <a href="#" class="sidebar-link"><span>💻</span> Penetration Testing</a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Admin</div>
+        <a href="/admin.html" class="sidebar-link" style="color:var(--orange);"><span>🔐</span> Admin Panel</a>
+      </div>
+    </aside>
+
+    <main class="page-content">
+      <div class="page-header">
+        <!-- ⚠️ SICHERHEITSLÜCKE #3: innerHTML mit Nutzerdaten – theoretisch XSS möglich -->
+        <h1 class="page-title" id="welcomeTitle">Willkommen zurück!</h1>
+        <p class="page-subtitle" id="welcomeSub">Du bist eingeloggt als: <strong id="userRole">Laden...</strong></p>
+      </div>
+
+      <!-- Vuln-Hinweis Banner -->
+      <div class="alert alert-warning" style="margin-bottom:28px;">
+        <span>🔍</span>
+        <div>
+          <strong>Dein localStorage enthält sensitive Daten!</strong>
+          Öffne die Konsole und tippe:
+          <code style="font-family:'Fira Code',monospace; color:#fff; display:block; margin-top:4px;">JSON.parse(localStorage.getItem('cva_user'))</code>
+          Du wirst dein Passwort im Klartext sehen.
+        </div>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="grid-4" style="margin-bottom:28px;">
+        <div class="card stat-card">
+          <div class="stat-card-value" id="statCredits">—</div>
+          <div class="stat-card-label">Credit Points</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-card-value" style="color:var(--green);">3</div>
+          <div class="stat-card-label">Kurse aktiv</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-card-value" style="color:var(--purple);">10</div>
+          <div class="stat-card-label">Vulnerabilities</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-card-value" style="color:var(--orange);" id="statFound">0</div>
+          <div class="stat-card-label">Von dir gefunden</div>
+        </div>
+      </div>
+
+      <!-- Kurse -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Aktuelle Kurse</div>
+            <div class="card-subtitle">Dein Lernfortschritt</div>
+          </div>
+        </div>
+        <div id="courseList">
+          <div style="padding:16px 0; border-bottom:1px solid var(--border);">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+              <div>
+                <div style="font-weight:600; font-size:0.9rem;">IT-Sicherheit Grundlagen</div>
+                <div style="font-size:0.78rem; color:var(--text2);">Prof. Dr. Sarah Tech · 3 ECTS</div>
+              </div>
+              <span class="vuln-badge red">⚠️ Prüfung naht</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:72%;"></div></div>
+            <div style="font-size:0.72rem; color:var(--text3); margin-top:4px;">72% abgeschlossen</div>
+          </div>
+          <div style="padding:16px 0; border-bottom:1px solid var(--border);">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+              <div>
+                <div style="font-weight:600; font-size:0.9rem;">Kryptographie & Protokolle</div>
+                <div style="font-size:0.78rem; color:var(--text2);">Dr. Krypto Meister · 4 ECTS</div>
+              </div>
+              <span class="vuln-badge orange">In Bearbeitung</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:45%; background:linear-gradient(90deg,var(--purple),var(--cyan));"></div></div>
+            <div style="font-size:0.72rem; color:var(--text3); margin-top:4px;">45% abgeschlossen</div>
+          </div>
+          <div style="padding:16px 0;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+              <div>
+                <div style="font-weight:600; font-size:0.9rem;">Penetration Testing Basics</div>
+                <div style="font-size:0.78rem; color:var(--text2);">Hacker Schulz · 5 ECTS</div>
+              </div>
+              <span class="vuln-badge green">Neu gestartet</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:18%; background:linear-gradient(90deg,var(--green),var(--cyan));"></div></div>
+            <div style="font-size:0.72rem; color:var(--text3); margin-top:4px;">18% abgeschlossen</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="grid-2" style="margin-bottom:28px;">
+        <div class="card" style="padding:20px;">
+          <div class="card-title" style="margin-bottom:12px;">🎯 Security Challenges</div>
+          <p style="font-size:0.85rem; color:var(--text2); margin-bottom:16px; line-height:1.5;">
+            10 versteckte Sicherheitslücken warten auf dich. Kannst du sie alle finden?
+          </p>
+          <a href="/challenges.html" class="btn btn-secondary btn-sm">Jetzt starten →</a>
+        </div>
+        <div class="card" style="padding:20px;">
+          <div class="card-title" style="margin-bottom:12px;">👥 Alle Nutzerdaten</div>
+          <p style="font-size:0.85rem; color:var(--text2); margin-bottom:16px; line-height:1.5;">
+            Die API gibt alle Nutzerdaten ohne Authentifizierung zurück. Sieh es selbst:
+          </p>
+          <a href="/api/users" target="_blank" class="btn btn-danger btn-sm">⚠️ /api/users öffnen</a>
+        </div>
+      </div>
+
+      <!-- Handbuch + Reset -->
+      <div class="grid-2" style="margin-bottom:28px;">
+        <div class="card" style="padding:20px;">
+          <div class="card-title" style="margin-bottom:12px;">📖 Arbeitsblatt & Handbuch</div>
+          <p style="font-size:0.85rem; color:var(--text2); margin-bottom:16px; line-height:1.5;">
+            9-seitiges Lehr-Handbuch mit Schritt-für-Schritt-Anleitungen, Quiz und Lösungen zu allen 10 Challenges.
+          </p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a href="/handbuch.html" target="_blank" class="btn btn-secondary btn-sm">📖 Online lesen →</a>
+            <a href="/Arbeitsblatt_IT-Sicherheit.pdf" target="_blank" class="btn btn-ghost btn-sm">⬇ PDF</a>
+          </div>
+        </div>
+        <div class="card" style="padding:20px; border-color:rgba(220,38,38,0.25);">
+          <div class="card-title" style="margin-bottom:12px; color:var(--red);">🔄 System zurücksetzen</div>
+          <p style="font-size:0.85rem; color:var(--text2); margin-bottom:16px; line-height:1.5;">
+            Board-Nachrichten (inkl. XSS-Payloads) und gelöste Challenges wieder auf den Ausgangszustand zurücksetzen.
+          </p>
+          <button class="btn btn-danger btn-sm" onclick="resetSystem()">🔄 Zurücksetzen</button>
+        </div>
+      </div>
+
+      <!-- Cyber Games -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🎮 Cyber Games</div>
+            <div class="card-subtitle">Entspann dich zwischen den Challenges</div>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:16px; padding:4px 0 8px;">
+
+          <a href="/games/snake.html" style="text-decoration:none;">
+            <div style="background:rgba(0,255,136,.06); border:1px solid rgba(0,255,136,.2); border-radius:10px; padding:20px 16px; text-align:center; transition:all .2s; cursor:pointer;"
+                 onmouseover="this.style.borderColor='rgba(0,255,136,.5)';this.style.boxShadow='0 0 20px rgba(0,255,136,.15)'"
+                 onmouseout="this.style.borderColor='rgba(0,255,136,.2)';this.style.boxShadow='none'">
+              <div style="font-size:2.2rem; margin-bottom:8px;">🐍</div>
+              <div style="font-family:'Orbitron',monospace; font-size:.8rem; font-weight:700; color:#00ff88; letter-spacing:1px;">CYBER SNAKE</div>
+              <div style="font-size:.72rem; color:var(--text3); margin-top:4px;">Klassiker im Neon-Look</div>
+            </div>
+          </a>
+
+          <a href="/games/flappy.html" style="text-decoration:none;">
+            <div style="background:rgba(0,212,255,.06); border:1px solid rgba(0,212,255,.2); border-radius:10px; padding:20px 16px; text-align:center; transition:all .2s; cursor:pointer;"
+                 onmouseover="this.style.borderColor='rgba(0,212,255,.5)';this.style.boxShadow='0 0 20px rgba(0,212,255,.15)'"
+                 onmouseout="this.style.borderColor='rgba(0,212,255,.2)';this.style.boxShadow='none'">
+              <div style="font-size:2.2rem; margin-bottom:8px;">🚀</div>
+              <div style="font-family:'Orbitron',monospace; font-size:.8rem; font-weight:700; color:#00d4ff; letter-spacing:1px;">FLAPPY CYBER</div>
+              <div style="font-size:.72rem; color:var(--text3); margin-top:4px;">Fly through the pipes</div>
+            </div>
+          </a>
+
+          <a href="/games/tetris.html" style="text-decoration:none;">
+            <div style="background:rgba(124,58,237,.06); border:1px solid rgba(124,58,237,.2); border-radius:10px; padding:20px 16px; text-align:center; transition:all .2s; cursor:pointer;"
+                 onmouseover="this.style.borderColor='rgba(124,58,237,.5)';this.style.boxShadow='0 0 20px rgba(124,58,237,.15)'"
+                 onmouseout="this.style.borderColor='rgba(124,58,237,.2)';this.style.boxShadow='none'">
+              <div style="font-size:2.2rem; margin-bottom:8px;">🟪</div>
+              <div style="font-family:'Orbitron',monospace; font-size:.8rem; font-weight:700; color:#a855f7; letter-spacing:1px;">TETRIS</div>
+              <div style="font-size:.72rem; color:var(--text3); margin-top:4px;">Neon Blocks stacking</div>
+            </div>
+          </a>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/particles.js"></script>
+  <script src="/js/auth.js"></script>
+  <script>
+    new ParticleNetwork('particles');
+    if (!requireLogin()) { /* redirected */ }
+
+    async function resetSystem() {
+      if (!confirm('Board-Nachrichten und Challenge-Fortschritt zurücksetzen?')) return;
+      try {
+        const r = await fetch('/api/admin/reset', { method: 'POST' });
+        const d = await r.json();
+        if (d.success) {
+          localStorage.removeItem('cva_solved');
+          document.getElementById('statFound').textContent = '0';
+          alert('✅ System zurückgesetzt! Board-Nachrichten und Fortschritt sind wieder auf dem Ausgangszustand.');
+        } else {
+          alert('Fehler: ' + (d.error || 'Unbekannt'));
+        }
+      } catch (e) {
+        alert('Server nicht erreichbar: ' + e.message);
+      }
+    }
+
+    const user = getUser();
+    if (user) {
+      // ⚠️ innerHTML mit Nutzerdaten (kein XSS-Risiko hier, aber schlechte Praxis)
+      document.getElementById('welcomeTitle').textContent = `Willkommen zurück, ${user.name}!`;
+      document.getElementById('welcomeSub').innerHTML =
+        `Eingeloggt als: <strong>${user.email}</strong> &nbsp;·&nbsp; Rolle: <span class="chip chip-${user.role}">${user.role}</span>`;
+      document.getElementById('statCredits').textContent = user.credits;
+    }
+  </script>
+</body>
+</html>

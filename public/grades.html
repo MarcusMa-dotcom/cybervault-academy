@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Noten – CyberVault Academy</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="scanline"></div>
+  <canvas id="particles" style="opacity:0.2;"></canvas>
+
+  <nav class="navbar">
+    <a href="/" class="nav-logo">
+      <svg viewBox="0 0 28 28" fill="none"><path d="M14 2L4 7v8c0 5.55 4.3 10.74 10 12 5.7-1.26 10-6.45 10-12V7L14 2z" fill="rgba(0,212,255,0.15)" stroke="#00d4ff" stroke-width="1.5"/><path d="M10 13.5l2.5 2.5 5-5" stroke="#00d4ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      CyberVault Academy
+    </a>
+    <ul class="nav-links">
+      <li><a href="/">🏠 Home</a></li>
+      <li><a href="/dashboard.html">📊 Dashboard</a></li>
+      <li><a href="/board.html">💬 Board</a></li>
+      <li><a href="/grades.html" class="active">📋 Noten</a></li>
+      <li><a href="/challenges.html">🎯 Challenges</a></li>
+      <li><a href="/admin.html" class="admin-link">🔐 Admin</a></li>
+    </ul>
+    <div class="nav-auth">
+      <span class="nav-user" id="navUser" style="display:none;"></span>
+      <button class="btn btn-ghost btn-sm" id="navLogout" onclick="logout()">Abmelden</button>
+    </div>
+  </nav>
+
+  <div class="main-layout">
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Navigation</div>
+        <a href="/dashboard.html" class="sidebar-link"><span>📊</span> Dashboard</a>
+        <a href="/board.html" class="sidebar-link"><span>💬</span> Community Board</a>
+        <a href="/grades.html" class="sidebar-link active"><span>📋</span> Meine Noten</a>
+        <a href="/challenges.html" class="sidebar-link"><span>🎯</span> Challenges</a>
+        <a href="/admin.html" class="sidebar-link" style="color:var(--orange);"><span>🔐</span> Admin Panel</a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label" style="color:var(--orange);">⚠️ IDOR-Test</div>
+        <div style="font-size:0.75rem; color:var(--text2); padding:0 8px; line-height:1.5;">
+          Ändere die ID in der URL oder im Feld rechts um Noten anderer Studenten zu sehen.
+          IDs 1–5 sind gültig.
+        </div>
+      </div>
+    </aside>
+
+    <main class="page-content">
+      <div class="page-header">
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <h1 class="page-title">📋 Notenübersicht</h1>
+          <span class="vuln-badge orange">IDOR VULNERABLE</span>
+        </div>
+        <p class="page-subtitle">Insecure Direct Object Reference – ändere die Student-ID um fremde Noten abzurufen</p>
+      </div>
+
+      <div class="alert alert-warning" style="margin-bottom:24px;">
+        <span>⚠️</span>
+        <div>
+          <strong>Sicherheitslücke #4: IDOR (Insecure Direct Object Reference)</strong><br>
+          Die API prüft nicht, ob du berechtigt bist, diese Noten zu sehen. Ändere die ID um
+          auf die Noten anderer Studenten zuzugreifen: <code style="font-family:'Fira Code',monospace;">/api/grades?id=1</code> bis
+          <code style="font-family:'Fira Code',monospace;">/api/grades?id=5</code>
+        </div>
+      </div>
+
+      <!-- ID Selector -->
+      <div class="card" style="margin-bottom:24px;">
+        <div class="card-title" style="margin-bottom:12px;">Student-ID auswählen</div>
+        <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+          <input type="number" id="studentId" class="form-input" value="" placeholder="Student-ID (1–5)" style="width:180px;" min="1" max="5">
+          <button class="btn btn-primary" onclick="loadGrades()">Noten abrufen</button>
+          <a href="#" onclick="loadMyGrades()" class="btn btn-secondary btn-sm">Eigene Noten</a>
+          <span style="font-size:0.8rem; color:var(--text2);">Oder direkt: /api/grades?id=<strong>2</strong></span>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" onclick="quickLoad(1)">ID 1 (Admin)</button>
+          <button class="btn btn-ghost btn-sm" onclick="quickLoad(2)">ID 2 (Max)</button>
+          <button class="btn btn-ghost btn-sm" onclick="quickLoad(3)">ID 3 (Anna)</button>
+          <button class="btn btn-ghost btn-sm" onclick="quickLoad(4)">ID 4 (Felix)</button>
+          <button class="btn btn-ghost btn-sm" onclick="quickLoad(5)">ID 5 (Prof)</button>
+        </div>
+      </div>
+
+      <!-- Noten Anzeige -->
+      <div id="gradesContainer">
+        <div class="card" style="text-align:center; padding:40px; color:var(--text2);">
+          <div style="font-size:2rem; margin-bottom:12px;">📋</div>
+          Wähle eine Student-ID um Noten zu laden.
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/particles.js"></script>
+  <script src="/js/auth.js"></script>
+  <script>
+    new ParticleNetwork('particles');
+
+    function loadMyGrades() {
+      const user = getUser();
+      if (user) {
+        document.getElementById('studentId').value = user.id;
+        loadGrades();
+      } else {
+        alert('Nicht eingeloggt!');
+      }
+    }
+
+    function quickLoad(id) {
+      document.getElementById('studentId').value = id;
+      loadGrades();
+    }
+
+    async function loadGrades() {
+      const id = document.getElementById('studentId').value;
+      if (!id) { alert('Bitte eine ID eingeben!'); return; }
+
+      const container = document.getElementById('gradesContainer');
+      container.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text2);">Lade...</div>';
+
+      try {
+        const res = await fetch(`/api/grades?id=${id}`);
+        const data = await res.json();
+
+        if (!res.ok) {
+          container.innerHTML = `<div class="alert alert-danger"><span>❌</span><span>${data.error}</span></div>`;
+          return;
+        }
+
+        const myUser = getUser();
+        const isOwn = myUser && myUser.id == id;
+        const ownBadge = isOwn
+          ? '<span class="vuln-badge green" style="margin-left:8px;">Eigene Noten</span>'
+          : '<span class="vuln-badge red" style="margin-left:8px;">⚠️ FREMDE NOTEN – IDOR!</span>';
+
+        const notenHTML = data.noten.length ? data.noten.map(n => {
+          const farbe = n.note <= 1.5 ? 'var(--green)' : n.note <= 2.5 ? 'var(--cyan)' : n.note <= 3.5 ? 'var(--orange)' : 'var(--red)';
+          return `
+            <tr>
+              <td>${n.fach}</td>
+              <td><strong style="color:${farbe}; font-family:'Orbitron',monospace;">${n.note.toFixed(1)}</strong></td>
+              <td><span class="chip ${n.bestanden ? 'chip-student' : 'chip-admin'}">${n.bestanden ? '✓ Bestanden' : '✗ Nicht bestanden'}</span></td>
+            </tr>
+          `;
+        }).join('') : `<tr><td colspan="3" style="text-align:center; color:var(--text2); padding:20px;">Keine Noten vorhanden</td></tr>`;
+
+        container.innerHTML = `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Noten für: <strong style="color:var(--cyan);">${data.name}</strong> ${ownBadge}</div>
+                <div class="card-subtitle">API-Aufruf: <code style="font-family:'Fira Code',monospace; color:var(--cyan);">/api/grades?id=${id}</code></div>
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead><tr><th>Fach</th><th>Note</th><th>Status</th></tr></thead>
+                <tbody>${notenHTML}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } catch(e) {
+        container.innerHTML = `<div class="alert alert-danger"><span>❌</span><span>Fehler: ${e.message}</span></div>`;
+      }
+    }
+
+    // Eigene Noten direkt laden wenn eingeloggt
+    const currentUser = getUser();
+    if (currentUser) {
+      document.getElementById('studentId').value = currentUser.id;
+      loadGrades();
+    }
+  </script>
+</body>
+</html>

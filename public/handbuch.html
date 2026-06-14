@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IT-Sicherheit durch Praxis – Arbeitsblatt</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@700;800;900&display=swap');
+
+    :root {
+      --cyan: #0284c7;
+      --cyan-light: #e0f2fe;
+      --purple: #7c3aed;
+      --purple-light: #ede9fe;
+      --red: #dc2626;
+      --red-light: #fee2e2;
+      --orange: #d97706;
+      --orange-light: #fef3c7;
+      --green: #16a34a;
+      --green-light: #dcfce7;
+      --gray: #374151;
+      --gray-light: #f3f4f6;
+      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 10.5pt;
+      color: var(--text);
+      background: white;
+      line-height: 1.55;
+    }
+
+    /* ── PAGE STRUCTURE ── */
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 18mm 18mm 16mm;
+      background: white;
+      position: relative;
+    }
+
+    .page + .page {
+      border-top: 3px solid var(--border);
+      page-break-before: always;
+    }
+
+    /* ── COVER PAGE ── */
+    .cover {
+      display: flex;
+      flex-direction: column;
+      min-height: 273mm;
+      background: white;
+    }
+
+    .cover-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f172a 100%);
+      margin: -18mm -18mm 0;
+      padding: 20mm 18mm 16mm;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cover-header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(2,132,199,0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(2,132,199,0.08) 1px, transparent 1px);
+      background-size: 20mm 20mm;
+    }
+
+    .cover-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(220,38,38,0.2);
+      border: 1px solid rgba(220,38,38,0.4);
+      color: #fca5a5;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 8pt;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .cover-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 30pt;
+      font-weight: 900;
+      line-height: 1.1;
+      color: white;
+      margin-bottom: 8px;
+      position: relative;
+    }
+
+    .cover-title span {
+      color: #38bdf8;
+    }
+
+    .cover-subtitle {
+      font-size: 13pt;
+      color: #94a3b8;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .cover-meta {
+      display: flex;
+      gap: 24px;
+      position: relative;
+    }
+
+    .meta-item {
+      font-size: 8.5pt;
+      color: #64748b;
+    }
+
+    .meta-item strong {
+      display: block;
+      color: #cbd5e1;
+      font-size: 9pt;
+    }
+
+    .cover-body {
+      flex: 1;
+      padding-top: 20px;
+    }
+
+    .cover-intro {
+      background: var(--gray-light);
+      border-left: 4px solid var(--cyan);
+      padding: 14px 16px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 20px;
+    }
+
+    .cover-intro p {
+      font-size: 10pt;
+      line-height: 1.6;
+    }
+
+    .student-box {
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .student-box h3 {
+      font-size: 9pt;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .field {
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 4px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 7.5pt;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .objective-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .objective-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .obj-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .obj-icon.red { background: var(--red-light); }
+    .obj-icon.blue { background: var(--cyan-light); }
+    .obj-icon.green { background: var(--green-light); }
+    .obj-icon.purple { background: var(--purple-light); }
+    .obj-icon.orange { background: var(--orange-light); }
+
+    .obj-text h4 { font-size: 9pt; font-weight: 600; margin-bottom: 3px; }
+    .obj-text p { font-size: 8.5pt; color: var(--muted); line-height: 1.4; }
+
+    /* ── SECTION HEADERS ── */
+    .chapter-header {
+      background: linear-gradient(135deg, #0f172a, #1e3a5f);
+      color: white;
+      margin: -18mm -18mm 20px;
+      padding: 10mm 18mm 8mm;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .chapter-header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(2,132,199,0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(2,132,199,0.1) 1px, transparent 1px);
+      background-size: 15mm 15mm;
+    }
+
+    .chapter-num {
+      font-size: 8pt;
+      color: #38bdf8;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      position: relative;
+    }
+
+    .chapter-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 18pt;
+      font-weight: 800;
+      color: white;
+      position: relative;
+    }
+
+    .chapter-title span {
+      color: #38bdf8;
+    }
+
+    .chapter-desc {
+      font-size: 9.5pt;
+      color: #94a3b8;
+      margin-top: 6px;
+      position: relative;
+    }
+
+    /* ── VULN TAGS ── */
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 7.5pt;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .tag-red { background: var(--red-light); color: var(--red); }
+    .tag-orange { background: var(--orange-light); color: var(--orange); }
+    .tag-blue { background: var(--cyan-light); color: var(--cyan); }
+    .tag-green { background: var(--green-light); color: var(--green); }
+    .tag-purple { background: var(--purple-light); color: var(--purple); }
+
+    /* ── CONTENT ELEMENTS ── */
+    h2 {
+      font-size: 13pt;
+      font-weight: 700;
+      color: var(--text);
+      margin: 20px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h3 {
+      font-size: 10.5pt;
+      font-weight: 600;
+      color: var(--text);
+      margin: 14px 0 8px;
+    }
+
+    p { margin-bottom: 8px; }
+
+    .info-box {
+      border-left: 3px solid;
+      padding: 10px 14px;
+      border-radius: 0 6px 6px 0;
+      margin: 12px 0;
+      font-size: 9.5pt;
+    }
+
+    .info-box.blue { border-color: var(--cyan); background: var(--cyan-light); }
+    .info-box.red { border-color: var(--red); background: var(--red-light); }
+    .info-box.orange { border-color: var(--orange); background: var(--orange-light); }
+    .info-box.green { border-color: var(--green); background: var(--green-light); }
+    .info-box.purple { border-color: var(--purple); background: var(--purple-light); }
+
+    .info-box strong { font-weight: 700; }
+
+    /* ── STEPS ── */
+    .steps {
+      counter-reset: step;
+      margin: 12px 0;
+    }
+
+    .step {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 14px;
+      align-items: flex-start;
+    }
+
+    .step-num {
+      counter-increment: step;
+      width: 26px;
+      height: 26px;
+      background: #0f172a;
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8.5pt;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-content { flex: 1; }
+    .step-content strong { display: block; font-size: 10pt; margin-bottom: 3px; }
+    .step-content p { font-size: 9.5pt; color: var(--gray); margin-bottom: 4px; }
+
+    /* ── CODE BLOCKS ── */
+    .code {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 8.5pt;
+      line-height: 1.7;
+      margin: 8px 0;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .code .c { color: #64748b; }   /* comment */
+    .code .s { color: #86efac; }   /* string */
+    .code .k { color: #7dd3fc; }   /* keyword */
+    .code .f { color: #c4b5fd; }   /* function */
+    .code .r { color: #fca5a5; }   /* important/red */
+
+    .code-inline {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5pt;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 5px;
+      border-radius: 3px;
+      border: 1px solid #e2e8f0;
+    }
+
+    /* ── ANSWER BOXES ── */
+    .answer-box {
+      border: 1.5px dashed var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin: 8px 0;
+      min-height: 50px;
+    }
+
+    .answer-label {
+      font-size: 8pt;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    /* ── RESULT TABLE ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+      font-size: 9.5pt;
+    }
+
+    th {
+      background: #0f172a;
+      color: white;
+      padding: 7px 10px;
+      text-align: left;
+      font-size: 8.5pt;
+      font-weight: 600;
+    }
+
+    td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:nth-child(even) td { background: var(--gray-light); }
+
+    .td-mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8pt;
+      color: var(--red);
+    }
+
+    /* ── QUIZ ── */
+    .quiz-q {
+      background: var(--gray-light);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin: 12px 0;
+    }
+
+    .quiz-q .q-num {
+      font-size: 8pt;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+
+    .quiz-q .q-text {
+      font-size: 10pt;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 9.5pt;
+    }
+
+    .option-box {
+      width: 14px;
+      height: 14px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    /* ── SOLUTIONS ── */
+    .solution {
+      border: 1.5px solid var(--green);
+      background: var(--green-light);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin: 10px 0;
+    }
+
+    .solution-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .solution-header strong { font-size: 9.5pt; color: var(--green); }
+
+    .solution p { font-size: 9.5pt; margin-bottom: 4px; }
+
+    /* ── OWASP TABLE ── */
+    .owasp-row { display: flex; gap: 10px; margin: 6px 0; align-items: flex-start; }
+    .owasp-id {
+      min-width: 70px;
+      background: #0f172a;
+      color: #38bdf8;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8pt;
+      padding: 2px 6px;
+      border-radius: 3px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .owasp-desc { font-size: 9pt; }
+    .owasp-desc strong { display: block; font-weight: 600; }
+    .owasp-desc span { color: var(--muted); }
+
+    /* ── DIVIDER ── */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 16px 0;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    /* ── FOOTER ── */
+    .page-footer {
+      position: absolute;
+      bottom: 10mm;
+      left: 18mm;
+      right: 18mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 7.5pt;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 6px;
+    }
+
+    /* ── HIGHLIGHT ── */
+    .highlight {
+      background: linear-gradient(120deg, #fef9c3 0%, #fef9c3 100%);
+      padding: 1px 3px;
+      border-radius: 2px;
+    }
+
+    /* ── PRINT ── */
+    @media print {
+      body { background: white; }
+      .page { margin: 0; page-break-after: always; }
+      .page:last-child { page-break-after: avoid; }
+    }
+
+    @page {
+      size: A4;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════ PAGE 1: COVER -->
+<div class="page">
+  <div class="cover">
+    <div class="cover-header">
+      <div class="cover-badge">⚠️ Nur für Bildungszwecke · Intentionally Insecure Demo</div>
+      <div class="cover-title">IT-Sicherheit<br><span>durch Praxis</span></div>
+      <div class="cover-subtitle">CyberVault Academy – Praktisches Arbeitsblatt</div>
+      <div class="cover-meta">
+        <div class="meta-item"><strong>Kurs</strong>IT-Sicherheit Grundlagen</div>
+        <div class="meta-item"><strong>Schwierigkeit</strong>Einsteiger bis Fortgeschritten</div>
+        <div class="meta-item"><strong>Dauer</strong>ca. 120 Minuten</div>
+        <div class="meta-item"><strong>Version</strong>2026.1</div>
+      </div>
+    </div>
+
+    <div class="cover-body">
+      <div class="student-box" style="margin-top:20px;">
+        <h3>Angaben zum Studierenden</h3>
+        <div class="field-row">
+          <div class="field"><label>Name, Vorname</label></div>
+          <div class="field"><label>Matrikelnummer</label></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Studiengang</label></div>
+          <div class="field"><label>Datum</label></div>
+        </div>
+      </div>
+
+      <div class="cover-intro">
+        <p><strong>Was ist CyberVault Academy?</strong> Eine lokal laufende Demo-Webseite, die absichtlich <strong>zehn</strong> klassische Sicherheitslücken enthält. Du lernst, wie echte Angreifer vorgehen – und wie man sich schützt. Jede Challenge repräsentiert einen Eintrag im OWASP Top 10 Katalog.</p>
+      </div>
+
+      <h3 style="margin-bottom:10px;">Lernziele</h3>
+      <div class="objective-grid">
+        <div class="objective-card">
+          <div class="obj-icon red">🔐</div>
+          <div class="obj-text">
+            <h4>Client-Side Auth verstehen</h4>
+            <p>Warum serverseitige Prüfung unerlässlich ist</p>
+          </div>
+        </div>
+        <div class="objective-card">
+          <div class="obj-icon blue">💾</div>
+          <div class="obj-text">
+            <h4>Datenschutz erkennen</h4>
+            <p>Gefahren von Klartext-Passwörtern &amp; IBAN-Leaks</p>
+          </div>
+        </div>
+        <div class="objective-card">
+          <div class="obj-icon orange">💉</div>
+          <div class="obj-text">
+            <h4>XSS praktisch erleben</h4>
+            <p>Code-Injection in unsanitisierte Eingabefelder</p>
+          </div>
+        </div>
+        <div class="objective-card">
+          <div class="obj-icon purple">👁️</div>
+          <div class="obj-text">
+            <h4>IDOR nachvollziehen</h4>
+            <p>Fremde Daten durch einfache ID-Manipulation</p>
+          </div>
+        </div>
+        <div class="objective-card">
+          <div class="obj-icon green">🔑</div>
+          <div class="obj-text">
+            <h4>Token-Sicherheit</h4>
+            <p>Base64 ≠ Verschlüsselung – Tokens fälschen</p>
+          </div>
+        </div>
+        <div class="objective-card">
+          <div class="obj-icon blue">🛡️</div>
+          <div class="obj-text">
+            <h4>Gegenmaßnahmen kennen</h4>
+            <p>Für jede Lücke die richtige Lösung ableiten</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider" style="margin-top:20px;"></div>
+
+      <div class="info-box blue" style="margin:0;">
+        <strong>🖥️ Setup:</strong> Die Webseite läuft lokal unter
+        <span class="code-inline">http://localhost:3000</span>.
+        Öffne den Browser, navigiere zur Adresse und halte die
+        <strong>Developer Tools offen (F12 → Console &amp; Network)</strong>.
+        Alle Challenges funktionieren direkt im Browser.
+      </div>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>CyberVault Academy – IT-Sicherheit durch Praxis</span>
+    <span>Seite 1 / 9</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════ PAGE 2: Challenge 1 -->
+<div class="page">
+  <div class="chapter-header">
+    <div class="chapter-num">Challenge 01 / 10</div>
+    <div class="chapter-title"><span>🔐</span> Client-Side Authentication Bypass</div>
+    <div class="chapter-desc">OWASP A07:2021 – Identification and Authentication Failures</div>
+  </div>
+
+  <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+    <span class="tag tag-red">KRITISCH</span>
+    <span class="tag tag-blue">A07:2021</span>
+    <span class="tag tag-orange">localStorage</span>
+    <span class="tag tag-purple">Client-Side Auth</span>
+  </div>
+
+  <h2>💡 Was ist das Problem?</h2>
+  <p>Bei einer <strong>client-seitigen Authentifizierung</strong> wird die Zugangsprüfung ausschließlich im Browser des Nutzers durchgeführt – nicht auf dem Server. Das bedeutet: Ein Angreifer kann die Prüfung einfach <strong>umgehen</strong>, indem er direkt mit dem Browser-Speicher interagiert.</p>
+
+  <div class="info-box red">
+    <strong>⚠️ Konkretes Problem:</strong> Das Admin-Panel unter <span class="code-inline">/admin.html</span> versteckt sich hinter einem Overlay. Der eigentliche Inhalt (alle Nutzerdaten, Passwörter) ist jedoch bereits geladen – nur visuell überlagert. Die Zugriffsprüfung erfolgt ausschließlich über <span class="code-inline">localStorage.getItem("cva_admin_auth")</span>.
+  </div>
+
+  <h2>🛠️ Schritt-für-Schritt Anleitung</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <strong>Admin-Panel öffnen</strong>
+        <p>Navigiere zu <span class="code-inline">http://localhost:3000/admin.html</span> – du siehst den roten "Zugriff verweigert"-Overlay.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <strong>Developer Tools öffnen</strong>
+        <p>Drücke <strong>F12</strong> (Windows/Linux) oder <strong>Cmd+Option+J</strong> (Mac). Wähle den Tab <strong>"Console"</strong>.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <strong>Methode 1 – Einzeiler (einfachste Variante)</strong>
+        <p>Tippe direkt in die Konsole und drücke Enter:</p>
+        <div class="code"><span class="f">adminUnlock</span>()</div>
+        <p>✅ Der Overlay verschwindet sofort und du siehst alle Nutzerdaten.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <strong>Methode 2 – localStorage direkt manipulieren</strong>
+        <p>Tippe in die Konsole (kein Reload nötig – die Seite entsperrt sich automatisch):</p>
+        <div class="code"><span class="k">localStorage</span>.<span class="f">setItem</span>(<span class="s">"cva_admin_auth"</span>, <span class="s">"true"</span>)</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <strong>Methode 3 – Element entfernen via DevTools</strong>
+        <p>Im Tab <strong>"Elements"</strong>: Element mit ID <span class="code-inline">accessDenied</span> suchen → Rechtsklick → <em>"Delete element"</em>. Oder in der Konsole:</p>
+        <div class="code">document.<span class="f">getElementById</span>(<span class="s">"accessDenied"</span>).<span class="f">remove</span>()</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>🔍 Beobachtung &amp; Analyse</h2>
+  <p>Nach dem Bypass siehst du alle Nutzerdaten <strong>inklusive Klartextpasswörtern und IBANs</strong>. Diese Daten waren die ganze Zeit im HTML geladen!</p>
+
+  <div class="answer-box">
+    <div class="answer-label">✏️ Aufgabe: Beschreibe, was im Admin-Panel sichtbar wird. Was hätte ein Angreifer mit diesen Informationen tun können?</div>
+  </div>
+
+  <div class="two-col" style="margin-top:12px;">
+    <div class="info-box red" style="margin:0;">
+      <strong>❌ Falsch (aktuell):</strong><br>
+      Auth-Check nur im JavaScript:<br>
+      <span class="code-inline">if (localStorage.get...)</span>
+    </div>
+    <div class="info-box green" style="margin:0;">
+      <strong>✅ Richtig wäre:</strong><br>
+      Session-Token auf dem <strong>Server</strong> validieren.<br>
+      Ohne gültige Session → HTTP 403.
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>Challenge 01: Client-Side Auth Bypass</span>
+    <span>Seite 2 / 9</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════ PAGE 3: Challenge 2 + 3 -->
+<div class="page">
+  <div class="chapter-header">
+    <div class="chapter-num">Challenge 02 / 10</div>
+    <div class="chapter-title"><span>🔑</span> Klartext-Passwörter &amp; offene JSON-Datenbank</div>
+    <div class="chapter-desc">OWASP A02:2021 – Cryptographic Failures · Sensitive Data Exposure</div>
+  </div>
+
+  <div style="display:flex; gap:10px; margin-bottom:14px;">
+    <span class="tag tag-red">KRITISCH</span>
+    <span class="tag tag-blue">A02:2021</span>
+    <span class="tag tag-orange">Plaintext Passwords</span>
+    <span class="tag tag-orange">No Encryption</span>
+  </div>
+
+  <h2>💡 Was ist das Problem?</h2>
+  <p>Die Nutzerdaten werden <strong>unverschlüsselt in einer JSON-Datei</strong> gespeichert, die ohne jede Authentifizierung öffentlich abrufbar ist. Passwörter sollten niemals im Klartext gespeichert werden – sie müssen mit einem sicheren Hash-Algorithmus wie <strong>bcrypt</strong> oder <strong>Argon2</strong> geschützt werden.</p>
+
+  <div class="info-box red">
+    <strong>⚠️ Was ist öffentlich erreichbar:</strong> Passwörter, E-Mail-Adressen, IBAN-Nummern, Telefonnummern, Wohnadressen und private interne Notizen von 5 Nutzern – alles ohne Login abrufbar.
+  </div>
+
+  <h2>🛠️ Schritt-für-Schritt</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <strong>Direkte JSON-Datei aufrufen</strong>
+        <p>Öffne einfach diese URL im Browser – keine Authentifizierung nötig:</p>
+        <div class="code">http://localhost:3000/data/users.json</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <strong>API-Endpunkt aufrufen</strong>
+        <p>Alle Nutzer inkl. Passwörter per REST-API:</p>
+        <div class="code">http://localhost:3000/api/users</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <strong>Daten per Konsole extrahieren</strong>
+        <p>Öffne die Konsole (F12) und tippe auf <em>irgendeiner</em> Seite:</p>
+        <div class="code"><span class="f">fetch</span>(<span class="s">'/api/users'</span>)
+  .<span class="f">then</span>(r => r.<span class="f">json</span>())
+  .<span class="f">then</span>(d => d.users.<span class="f">forEach</span>(u =>
+    console.<span class="f">log</span>(u.email, <span class="s">'→'</span>, u.password)
+  ))</div>
+      </div>
+    </div>
+  </div>
+
+  <p><strong>Gefundene Passwörter:</strong></p>
+  <table>
+    <thead><tr><th>E-Mail</th><th>Passwort (Klartext!)</th><th>Rolle</th></tr></thead>
+    <tbody>
+      <tr><td>admin@cybervault.io</td><td class="td-mono">CyberAdmin2024!</td><td>Admin</td></tr>
+      <tr><td>max@student.cybervault.io</td><td class="td-mono">passwort123</td><td>Student</td></tr>
+      <tr><td>anna.schmidt@student.cybervault.io</td><td class="td-mono">hallo123</td><td>Student</td></tr>
+      <tr><td>felix.wagner@student.cybervault.io</td><td class="td-mono">sommer2024</td><td>Student</td></tr>
+      <tr><td>prof.tech@cybervault.io</td><td class="td-mono">Professor!99</td><td>Professor</td></tr>
+    </tbody>
+  </table>
+
+  <div class="answer-box" style="min-height:40px;">
+    <div class="answer-label">✏️ Mit welchem bcrypt-Hash würde z.B. "passwort123" sicher gespeichert? (Recherchiere: bcrypt hash generator)</div>
+  </div>
+
+  <div class="info-box green" style="margin-top:12px;">
+    <strong>✅ Richtige Lösung:</strong> Passwörter mit <span class="code-inline">bcrypt.hash(password, 12)</span> hashen (Node.js). Die Datenbank speichert nur den Hash (<span class="code-inline">$2b$12$...</span>), nie das Original.
+  </div>
+
+  <div class="page-footer">
+    <span>Challenge 02: Klartext-Passwörter</span>
+    <span>Seite 3 / 9</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════ PAGE 4: XSS -->
+<div class="page">
+  <div class="chapter-header">
+    <div class="chapter-num">Challenge 03 / 10</div>
+    <div class="chapter-title"><span>💉</span> Cross-Site Scripting (XSS)</div>
+    <div class="chapter-desc">OWASP A03:2021 – Injection · Stored XSS via Community Board</div>
+  </div>
+
+  <div style="display:flex; gap:10px; margin-bottom:14px;">
+    <span class="tag tag-red">KRITISCH</span>
+    <span class="tag tag-blue">A03:2021</span>
+    <span class="tag tag-orange">innerHTML</span>
+    <span class="tag tag-purple">Stored XSS</span>
+  </div>
+
+  <h2>💡 Was ist XSS?</h2>
+  <p>Cross-Site Scripting (XSS) entsteht, wenn Benutzereingaben ohne Bereinigung als HTML/JavaScript in eine Webseite eingefügt werden. Ein Angreifer kann dadurch <strong>beliebigen Code im Browser anderer Nutzer ausführen</strong> – z.B. Session-Token stehlen, Passwörter abgreifen oder auf Inhalte zugreifen.</p>
+
+  <div class="info-box orange">
+    <strong>⚠️ Der Fehler im Code:</strong> Das Community Board verwendet <span class="code-inline">element.innerHTML = msg.content</span> statt sicherem <span class="code-inline">element.textContent</span>. Alle gespeicherten Nachrichten werden ohne jede Bereinigung als HTML gerendert.
+  </div>
+
+  <h2>🛠️ Schritt-für-Schritt</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <strong>Community Board öffnen</strong>
+        <p>Navigiere zu <span class="code-inline">http://localhost:3000/board.html</span></p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <strong>XSS Payload #1 – Einfacher Alert-Test</strong>
+        <p>Gib in das Nachrichtenfeld folgenden Text ein und klicke "Senden":</p>
+        <div class="code">&lt;img src=x onerror="alert('XSS funktioniert!')"&gt;</div>
+        <p>✅ Ein Popup erscheint – der Browser hat JavaScript ausgeführt!</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <strong>XSS Payload #2 – Passwörter stehlen (realistischer Angriff)</strong>
+        <p>Dieser Payload liest die Admin-Passwörter aus der API und zeigt sie an:</p>
+        <div class="code">&lt;img src=x onerror="fetch('/api/users').then(r=&gt;r.json()).then(d=&gt;alert('Admin: '+d.users[0].password))"&gt;</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <strong>XSS Payload #3 – localStorage auslesen (Cookie/Session-Diebstahl)</strong>
+        <p>Simuliert, wie ein Angreifer deine gespeicherte Session stiehlt:</p>
+        <div class="code">&lt;img src=x onerror="alert('Deine Daten:\n'+localStorage.getItem('cva_user'))"&gt;</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="answer-box" style="margin:0; min-height:60px;">
+      <div class="answer-label">✏️ Was passiert, wenn diese Nachricht auf dem Server gespeichert und von anderen Nutzern geladen wird?</div>
+    </div>
+    <div class="answer-box" style="margin:0; min-height:60px;">
+      <div class="answer-label">✏️ Wie hätte man XSS verhindern können? (2 Methoden nennen)</div>
+    </div>
+  </div>
+
+  <div class="info-box green" style="margin-top:12px;">
+    <strong>✅ Richtige Lösung:</strong>
+    <br>1. <strong>textContent</strong> statt <span class="code-inline">innerHTML</span> verwenden
+    <br>2. Bibliothek <strong>DOMPurify</strong>: <span class="code-inline">element.innerHTML = DOMPurify.sanitize(input)</span>
+    <br>3. Server-seitig: Eingaben escapen (z.B. <span class="code-inline">&lt;</span> → <span class="code-inline">&amp;lt;</span>)
+  </div>
+
+  <div class="page-footer">
+    <span>Challenge 03: Cross-Site Scripting (XSS)</span>
+    <span>Seite 4 / 9</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════ PAGE 5: IDOR + Token -->
+<div class="page">
+  <div class="chapter-header">
+    <div class="chapter-num">Challenge 04 &amp; 05 / 10</div>
+    <div class="chapter-title"><span>👁️</span> IDOR &amp; Schwache Auth-Token</div>
+    <div class="chapter-desc">OWASP A01:2021 – Broken Access Control &amp; A07:2021 – Auth Failures</div>
+  </div>
+
+  <h2>Challenge 4: IDOR – Fremde Daten abrufen</h2>
+  <p><strong>IDOR (Insecure Direct Object Reference)</strong> entsteht, wenn eine Anwendung den Zugriff auf Objekte (hier: Nutzerdaten, Noten) nur anhand einer ID prüft, aber nicht kontrolliert, ob der anfragende Nutzer auch <em>berechtigt</em> ist.</p>
+
+  <div class="info-box orange">
+    <strong>⚠️ Problem:</strong> <span class="code-inline">/api/grades?id=X</span> gibt die Noten jedes Studenten zurück – ohne zu prüfen, ob du wirklich Student X bist. Jede ID von 1–5 ist abrufbar.
+  </div>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <strong>Noten-Seite öffnen:</strong> <span class="code-inline">http://localhost:3000/grades.html</span>
+        <p>Standardmäßig siehst du deine eigenen Noten (ID aus localStorage).</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <strong>Fremde Noten abrufen – direkt im Browser:</strong>
+        <div class="code">http://localhost:3000/api/grades?id=3   <span class="c">← Anna Schmidts Noten</span>
+http://localhost:3000/api/grades?id=4   <span class="c">← Felix Wagners Noten</span>
+http://localhost:3000/api/profile/1    <span class="c">← Admin-Profil mit IBAN!</span></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <strong>Oder auf der Grades-Seite:</strong> Ändere die Zahl im Eingabefeld auf 1–5 und klicke "Noten abrufen".
+      </div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="answer-box" style="margin:0; min-height:50px;">
+      <div class="answer-label">✏️ Welche sensiblen Daten stehen im Profil mit ID 1?</div>
+    </div>
+    <div class="info-box green" style="margin:0;">
+      <strong>✅ Fix:</strong> Server prüft: <span class="code-inline">if (req.session.userId !== requestedId) return 403</span>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <h2>Challenge 5: Base64-Token dekodieren &amp; fälschen</h2>
+  <p>Nach dem Login gibt der Server einen "Sicherheits-Token" aus. Dieser sieht geheimnisvoll aus – ist aber nur <strong>Base64-kodiert</strong> (keine Verschlüsselung!). Jeder kann ihn lesen und fälschen.</p>
+
+  <div class="info-box red" style="margin-bottom:10px;">
+    <strong>⚠️ Wichtig: Erst einloggen!</strong> Ohne Login ist <span class="code-inline">cva_token</span> nicht gesetzt und <span class="code-inline">atob(null)</span> wirft einen Fehler.<br>Login: <span class="code-inline">max@student.cybervault.io</span> / <span class="code-inline">passwort123</span>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <strong>Einloggen</strong> unter <span class="code-inline">http://localhost:3000/login.html</span>
+        <p>E-Mail: <strong>max@student.cybervault.io</strong> · Passwort: <strong>passwort123</strong></p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <strong>Token auslesen (Konsole, F12):</strong>
+        <div class="code"><span class="k">localStorage</span>.<span class="f">getItem</span>(<span class="s">'cva_token'</span>)</div>
+        <p>Du siehst eine kryptisch aussehende Base64-Zeichenkette.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <strong>Token dekodieren – zeigt den Inhalt im Klartext:</strong>
+        <div class="code"><span class="f">atob</span>(<span class="k">localStorage</span>.<span class="f">getItem</span>(<span class="s">'cva_token'</span>))</div>
+        <p>Ergebnis: <span class="code-inline">userId:email:rolle:timestamp</span> – alles lesbar!</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <strong>Admin-Token fälschen:</strong>
+        <div class="code"><span class="f">btoa</span>(<span class="s">'1:admin@cybervault.io:admin:'</span> + Date.<span class="f">now</span>())</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="answer-box" style="min-height:40px;">
+    <div class="answer-label">✏️ Was enthält dein dekodierter Token? Schreibe den Inhalt auf:</div>
+  </div>
+
+  <div class="info-box green">
+    <strong>✅ Richtige Lösung:</strong> <strong>JSON Web Token (JWT)</strong> mit HMAC-SHA256-Signatur. Nur der Server kann den Token mit seinem geheimen Schlüssel signieren und validieren. <span class="code-inline">jsonwebtoken.sign(payload, SECRET, {expiresIn: '1h'})</span>
+  </div>
+
+  <div class="page-footer">
+    <span>Challenge 04–05: IDOR &amp; Schwache Token</span>
+    <span>Seite 5 / 9</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════ PAGE 6: Challenges 6-9 -->
+<div class="page">
+  <div class="chapter-header">
+    <div class="chapter-num">Challenge 06 – 09 / 10</div>
+    <div class="chapter-title"><span>🔍</span> Weitere Schwachstellen</div>
+    <div class="chapter-desc">Quellcode-Analyse · CORS · localStorage · Stack-Traces</div>
+  </div>
+
+  <h2>Challenge 6: Secrets im Quellcode (Info Disclosure)</h2>
+  <p>Entwickler hinterlassen oft versehentlich sensible Informationen als Kommentare im Quellcode.</p>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <strong>Seitenquelltext ansehen:</strong> Rechtsklick auf <span class="code-inline">http://localhost:3000/login.html</span> → "Seitenquelltext anzeigen"
+        <p>Suche nach: <span class="code-inline">Ctrl+F</span> → tippe <span class="code-inline">TODO</span> oder <span class="code-inline">admin@</span></p>
+      </div>
+    </div>
+  </div>
+  <div class="answer-box" style="min-height:36px;">
+    <div class="answer-label">✏️ Was hast du im Quelltext von login.html gefunden?</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <h2>Challenge 7: CORS-Missbrauch &amp; versteckter Admin-API-Key</h2>
+  <p>Der Server erlaubt Anfragen von <em>jeder</em> Webseite (CORS: *). Ein Admin-Endpoint ist nur durch einen HTTP-Header geschützt – der im Quellcode steht.</p>
+  <div class="info-box red" style="margin-bottom:6px;"><strong>⚠️ In die Konsole eingeben (F12 → Console)</strong> – nicht als Nachricht absenden!</div>
+  <div class="code"><span class="c">// Konsole (F12) – Admin-Statistiken abrufen:</span>
+<span class="f">fetch</span>(<span class="s">'/api/admin/stats'</span>, {
+  headers: { <span class="s">'X-Admin-Key'</span>: <span class="s">'CVA-ADMIN-2024'</span> }
+}).<span class="f">then</span>(r => r.<span class="f">json</span>()).<span class="f">then</span>(d => console.<span class="f">log</span>(d))</div>
+  <div class="info-box orange" style="margin-top:8px;">
+    <strong>⚠️ Die Antwort enthält:</strong> Alle Nutzerdaten, alle Nachrichten, Serverinfos und sogar alle Umgebungsvariablen (<span class="code-inline">process.env</span>)!
+  </div>
+
+  <div class="divider"></div>
+
+  <h2>Challenge 8: Sensitive Daten im localStorage</h2>
+  <p>Nach dem Login werden Nutzerdaten (inkl. Passwort!) und Token unverschlüsselt im localStorage gespeichert. JavaScript – auch injizierter XSS-Code – kann darauf zugreifen.</p>
+  <div class="info-box red" style="margin-bottom:6px;"><strong>⚠️ Erst einloggen!</strong> Login: <span class="code-inline">max@student.cybervault.io</span> / <span class="code-inline">passwort123</span> unter <span class="code-inline">/login.html</span> – sonst ist localStorage leer.</div>
+  <div class="code"><span class="c">// Deine gespeicherten Daten inkl. Passwort im Klartext:</span>
+JSON.<span class="f">parse</span>(<span class="k">localStorage</span>.<span class="f">getItem</span>(<span class="s">'cva_user'</span>))</div>
+
+  <div class="divider"></div>
+
+  <h2>Challenge 9: Stack-Trace Leak</h2>
+  <p>Fehlerhafte API-Anfragen geben interne Server-Strukturen preis.</p>
+  <div class="code"><span class="c">// Fehler provozieren – zeigt Stack-Trace und interne DB-Struktur:</span>
+http://localhost:3000/api/profile/999</div>
+
+  <div class="answer-box" style="min-height:40px;">
+    <div class="answer-label">✏️ Was ist im Error-Response von /api/profile/999 gefährlich? Warum sollte ein Production-Server das nicht zurückgeben?</div>
+  </div>
+
+  <div class="page-footer">
+    <span>Challenge 06–09: Weitere Schwachstellen</span>
+    <span>Seite 6 / 9</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════ PAGE 7: Challenge 10 Brute Force -->
+<div class="page">
+  <div class="chapter-header">
+    <div class="chapter-num">Challenge 10 / 10 · NEU</div>
+    <div class="chapter-title"><span>🔨</span> Brute-Force-Angriff &amp; Rate Limiting</div>
+    <div class="chapter-desc">OWASP A07:2021 – Identification and Authentication Failures · No Rate Limiting</div>
+  </div>
+
+  <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+    <span class="tag tag-purple">NO RATE LIMIT</span>
+    <span class="tag tag-blue">A07:2021</span>
+    <span class="tag tag-orange">Brute Force</span>
+    <span class="tag tag-orange">Credential Stuffing</span>
+  </div>
+
+  <h2>💡 Was ist Brute Force?</h2>
+  <p>Ein <strong>Brute-Force-Angriff</strong> probiert systematisch alle möglichen Passwörter aus, bis das richtige gefunden wird. Realistischere Varianten nutzen <strong>Wörterbuchlisten</strong> (häufige Passwörter) oder <strong>Credential Stuffing</strong> (geleakte Passwörter aus anderen Breaches).</p>
+
+  <div class="info-box red">
+    <strong>⚠️ Das Problem:</strong> Der Endpunkt <span class="code-inline">POST /api/login</span> hat <em>kein Rate-Limiting</em> und <em>keine Account-Sperrung</em> nach Fehlversuchen. Ein Script kann in Sekunden hunderte Versuche automatisiert durchführen.
+  </div>
+
+  <h2>🛠️ Schritt-für-Schritt Anleitung</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <strong>Entwickler-Konsole öffnen (F12 → Console)</strong>
+        <p>Öffne einen beliebigen Tab der Webseite und drücke F12.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <strong>Brute-Force Script einfügen und ausführen:</strong>
+        <div class="code"><span class="k">const</span> pwList = [
+  <span class="s">"123456"</span>, <span class="s">"passwort"</span>, <span class="s">"passwort123"</span>, <span class="s">"hallo123"</span>,
+  <span class="s">"sommer2024"</span>, <span class="s">"qwerty"</span>, <span class="s">"password"</span>, <span class="s">"admin123"</span>
+];
+
+<span class="k">async function</span> <span class="f">bruteForce</span>(email) {
+  <span class="k">for</span> (<span class="k">const</span> pw <span class="k">of</span> pwList) {
+    <span class="k">const</span> r = <span class="k">await</span> <span class="f">fetch</span>(<span class="s">"/api/login"</span>, {
+      method: <span class="s">"POST"</span>,
+      headers: { <span class="s">"Content-Type"</span>: <span class="s">"application/json"</span> },
+      body: JSON.<span class="f">stringify</span>({ email, password: pw })
+    });
+    <span class="k">const</span> d = <span class="k">await</span> r.<span class="f">json</span>();
+    <span class="k">if</span> (d.success) {
+      console.<span class="f">log</span>(<span class="s">"✅ GEFUNDEN:"</span>, email, <span class="s">"→"</span>, pw);
+      <span class="k">return</span>;
+    }
+  }
+}
+
+<span class="f">bruteForce</span>(<span class="s">"max@student.cybervault.io"</span>);</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <strong>Beobachte die Ausgabe in der Konsole:</strong>
+        <p>Du siehst jeden Versuch mit ❌ (falsch) oder ✅ (gefunden). Das Passwort <strong>passwort123</strong> wird nach kurzer Zeit automatisch gefunden.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <strong>Bonus: Alle 5 Nutzer auf einmal angreifen</strong>
+        <p>Ändere den <span class="code-inline">bruteForce()</span>-Aufruf auf andere E-Mail-Adressen oder schreibe eine Schleife über alle bekannten Adressen aus Challenge 2.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>🔍 Analyse</h2>
+  <div class="two-col">
+    <div class="answer-box" style="margin:0; min-height:60px;">
+      <div class="answer-label">✏️ Wie viele Versuche hat das Script benötigt, um das Passwort von max@student.cybervault.io zu finden?</div>
+    </div>
+    <div class="answer-box" style="margin:0; min-height:60px;">
+      <div class="answer-label">✏️ Welche zusätzliche Sicherheitsmaßnahme hätte den Angriff sofort gestoppt?</div>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-top:12px;">
+    <div class="info-box red" style="margin:0;">
+      <strong>❌ Aktuell:</strong><br>
+      Kein Rate-Limiting.<br>
+      Unbegrenzte Login-Versuche.
+    </div>
+    <div class="info-box green" style="margin:0;">
+      <strong>✅ Richtige Lösung:</strong><br>
+      <span class="code-inline">express-rate-limit</span>: max. 5 Versuche/Min.<br>
+      Account-Sperre + CAPTCHA + 2FA.
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>Challenge 10: Brute-Force &amp; Rate Limiting</span>
+    <span>Seite 7 / 9</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════ PAGE 8: QUIZ -->
+<div class="page">
+  <div class="chapter-header">
+    <div class="chapter-num">Verständnisfragen · 9 Fragen</div>
+    <div class="chapter-title"><span>🧠</span> Wissens-Check</div>
+    <div class="chapter-desc">Beantworte die folgenden Fragen anhand deiner Erfahrungen aus den Challenges</div>
+  </div>
+
+  <div class="quiz-q">
+    <div class="q-num">Frage 1 von 9</div>
+    <div class="q-text">Was ist der Hauptunterschied zwischen Client-Side und Server-Side Authentication?</div>
+    <div class="options">
+      <div class="option"><div class="option-box"></div> Client-Side ist sicherer, weil sie den Browser schützt</div>
+      <div class="option"><div class="option-box"></div> Server-Side ist sicherer, weil sie nicht umgehbar ist</div>
+      <div class="option"><div class="option-box"></div> Beide sind gleich sicher, nur unterschiedlich schnell</div>
+      <div class="option"><div class="option-box"></div> Client-Side ist sicherer bei HTTPS</div>
+    </div>
+  </div>
+
+  <div class="quiz-q">
+    <div class="q-num">Frage 2 von 9</div>
+    <div class="q-text">Welcher Algorithmus ist für das Hashen von Passwörtern am geeignetsten?</div>
+    <div class="options">
+      <div class="option"><div class="option-box"></div> MD5</div>
+      <div class="option"><div class="option-box"></div> SHA-1</div>
+      <div class="option"><div class="option-box"></div> bcrypt / Argon2</div>
+      <div class="option"><div class="option-box"></div> Base64</div>
+    </div>
+  </div>
+
+  <div class="quiz-q">
+    <div class="q-num">Frage 3 von 9</div>
+    <div class="q-text">Was ist der entscheidende Unterschied zwischen Base64-Kodierung und Verschlüsselung?</div>
+    <div class="options">
+      <div class="option"><div class="option-box"></div> Base64 braucht einen Schlüssel, Verschlüsselung nicht</div>
+      <div class="option"><div class="option-box"></div> Base64 ist nur Kodierung (jeder kann es dekodieren), Verschlüsselung braucht einen geheimen Schlüssel</div>
+      <div class="option"><div class="option-box"></div> Beide sind gleich sicher</div>
+      <div class="option"><div class="option-box"></div> Base64 ist unknackbar</div>
+    </div>
+  </div>
+
+  <div class="quiz-q">
+    <div class="q-num">Frage 4 von 9</div>
+    <div class="q-text">Wie verhindert man XSS am effektivsten beim Anzeigen von Nutzerinhalten?</div>
+    <div class="options">
+      <div class="option"><div class="option-box"></div> innerHTML mit alert() prüfen</div>
+      <div class="option"><div class="option-box"></div> textContent verwenden oder DOMPurify einsetzen</div>
+      <div class="option"><div class="option-box"></div> HTTPS aktivieren</div>
+      <div class="option"><div class="option-box"></div> Leerzeichen entfernen</div>
+    </div>
+  </div>
+
+  <div class="quiz-q">
+    <div class="q-num">Frage 5 von 9</div>
+    <div class="q-text">Was ist eine IDOR-Schwachstelle?</div>
+    <div class="options">
+      <div class="option"><div class="option-box"></div> Eine SQL-Injection über ID-Felder</div>
+      <div class="option"><div class="option-box"></div> Zugriff auf fremde Datensätze durch Änderung eines ID-Parameters ohne Berechtigungsprüfung</div>
+      <div class="option"><div class="option-box"></div> Ein Cross-Site-Request mit manipulierter ID</div>
+      <div class="option"><div class="option-box"></div> Direktes Ändern von Datenbankeinträgen</div>
+    </div>
+  </div>
+
+  <div class="quiz-q">
+    <div class="q-num">Frage 6 von 9 – Offene Frage</div>
+    <div class="q-text">Erkläre in eigenen Worten: Warum ist CORS * (alle Origins erlaubt) gefährlich?</div>
+    <div class="answer-box" style="min-height:50px;"><div class="answer-label">Antwort:</div></div>
+  </div>
+
+  <div class="quiz-q">
+    <div class="q-num">Frage 7 von 9 – Offene Frage</div>
+    <div class="q-text">Welche drei Maßnahmen würdest du sofort umsetzen, wenn du diese Webseite absichern müsstest?</div>
+    <div class="answer-box" style="min-height:60px;"><div class="answer-label">1) &nbsp;&nbsp;&nbsp;&nbsp; 2) &nbsp;&nbsp;&nbsp;&nbsp; 3)</div></div>
+  </div>
+
+  <div class="quiz-q">
+    <div class="q-num">Frage 8 von 9 – Offene Frage</div>
+    <div class="q-text">Warum sollte ein Produktions-Server niemals Stack-Traces an den Client zurückgeben?</div>
+    <div class="answer-box" style="min-height:50px;"><div class="answer-label">Antwort:</div></div>
+  </div>
+
+  <div class="quiz-q">
+    <div class="q-num">Frage 9 von 9</div>
+    <div class="q-text">Welche Kombination von Schutzmaßnahmen verhindert Brute-Force-Angriffe am effektivsten?</div>
+    <div class="options">
+      <div class="option"><div class="option-box"></div> Lange Passwörter vorschreiben</div>
+      <div class="option"><div class="option-box"></div> Rate-Limiting + Account-Sperrung + 2FA</div>
+      <div class="option"><div class="option-box"></div> HTTPS erzwingen</div>
+      <div class="option"><div class="option-box"></div> Passwort-Hashing mit bcrypt</div>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>Verständnisfragen</span>
+    <span>Seite 8 / 9</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════ PAGE 9: SOLUTIONS + OWASP -->
+<div class="page">
+  <div class="chapter-header">
+    <div class="chapter-num">Lösungen &amp; Referenz</div>
+    <div class="chapter-title"><span>✅</span> Antworten &amp; OWASP Top 10</div>
+    <div class="chapter-desc">Korrekte Antworten für den Wissens-Check</div>
+  </div>
+
+  <h2>Lösungen: Multiple Choice</h2>
+
+  <div class="two-col">
+    <div class="solution">
+      <div class="solution-header"><strong>Frage 1: B</strong></div>
+      <p>Server-Side Auth ist unumgehbar: Der Server gibt Daten erst nach erfolgreicher Prüfung frei. Client-seitige Prüfungen laufen im Browser des Angreifers – er hat volle Kontrolle darüber.</p>
+    </div>
+    <div class="solution">
+      <div class="solution-header"><strong>Frage 2: C</strong></div>
+      <p>bcrypt/Argon2 sind speziell für Passwort-Hashing entwickelt: langsam, mit "Salt" und konfigurierbar. MD5/SHA-1 sind schnell und für Passwörter völlig ungeeignet.</p>
+    </div>
+    <div class="solution">
+      <div class="solution-header"><strong>Frage 3: B</strong></div>
+      <p>Base64 ist <em>keine Verschlüsselung</em> – nur eine Darstellungsform. <span class="code-inline">atob("...")</span> dekodiert es sofort. JWT nutzt eine <em>Signatur</em> (HMAC), kein verschlüsseltes Encoding.</p>
+    </div>
+    <div class="solution">
+      <div class="solution-header"><strong>Frage 4: B</strong></div>
+      <p><span class="code-inline">textContent</span> rendert alles als reinen Text (kein HTML). DOMPurify entfernt gefährliche Tags/Events zuverlässig aus HTML-Eingaben.</p>
+    </div>
+    <div class="solution">
+      <div class="solution-header"><strong>Frage 5: B</strong></div>
+      <p>Klassisches IDOR: <span class="code-inline">/api/grades?id=3</span> statt <span class="code-inline">?id=2</span> – der Server prüft nicht ob der Nutzer berechtigt ist, diese ID zu sehen.</p>
+    </div>
+  </div>
+
+  <div class="solution" style="margin-top:10px;">
+    <div class="solution-header"><strong>Frage 9: B</strong></div>
+    <p><strong>Rate-Limiting</strong> stoppt automatisierte Scripts. <strong>Account-Sperrung</strong> verhindert weitere Versuche nach X Fehlern. <strong>2FA</strong> macht ein gefundenes Passwort alleine wertlos. Alle drei Maßnahmen zusammen bieten effektiven Schutz. Bcrypt-Hashing (Antwort D) schützt nur die Datenbank, nicht den Login-Endpunkt selbst.</p>
+  </div>
+
+  <div class="divider"></div>
+
+  <h2>Zusammenfassung: Fixes auf einen Blick</h2>
+  <table>
+    <thead><tr><th>Challenge</th><th>Problem</th><th>Lösung</th></tr></thead>
+    <tbody>
+      <tr><td>1 – Client Auth</td><td>Auth nur im Browser</td><td>JWT + Server-Session</td></tr>
+      <tr><td>2 – Passwörter</td><td>Klartext in JSON</td><td>bcrypt-Hash (cost≥12)</td></tr>
+      <tr><td>3 – XSS</td><td>innerHTML ungesanitisiert</td><td>textContent / DOMPurify</td></tr>
+      <tr><td>4 – IDOR</td><td>Keine Eigentümerprüfung</td><td>Session-UserId prüfen</td></tr>
+      <tr><td>5 – Token</td><td>Base64 = keine Sicherheit</td><td>JWT mit HMAC-Signatur</td></tr>
+      <tr><td>6 – Quellcode</td><td>Credentials in Kommentaren</td><td>Env-Variablen, .env-Datei</td></tr>
+      <tr><td>7 – CORS</td><td>Access-Control-Allow-Origin: *</td><td>Spezifische Origin angeben</td></tr>
+      <tr><td>8 – Storage</td><td>Passwort im localStorage</td><td>HttpOnly-Cookie für Session</td></tr>
+      <tr><td>9 – Stack-Trace</td><td>Interna im Error-Response</td><td>Generic errors in Production</td></tr>
+      <tr><td>10 – Brute Force</td><td>Kein Rate-Limiting am Login</td><td>express-rate-limit + 2FA</td></tr>
+    </tbody>
+  </table>
+
+  <h2>OWASP Top 10 – Referenz</h2>
+  <div class="owasp-row"><div class="owasp-id">A01:2021</div><div class="owasp-desc"><strong>Broken Access Control</strong><span> – IDOR, fehlende Autorisierung (Challenge 4)</span></div></div>
+  <div class="owasp-row"><div class="owasp-id">A02:2021</div><div class="owasp-desc"><strong>Cryptographic Failures</strong><span> – Klartext-Passwörter, schwache Tokens (Challenge 2, 5)</span></div></div>
+  <div class="owasp-row"><div class="owasp-id">A03:2021</div><div class="owasp-desc"><strong>Injection</strong><span> – XSS durch unsanitisierte Eingaben (Challenge 3)</span></div></div>
+  <div class="owasp-row"><div class="owasp-id">A05:2021</div><div class="owasp-desc"><strong>Security Misconfiguration</strong><span> – CORS *, Stack-Traces, Info Disclosure (Challenge 6, 7, 9)</span></div></div>
+  <div class="owasp-row"><div class="owasp-id">A07:2021</div><div class="owasp-desc"><strong>Identification &amp; Auth Failures</strong><span> – Client-Side Auth, localStorage, Brute Force (Challenge 1, 8, 10)</span></div></div>
+
+  <div class="info-box blue" style="margin-top:16px;">
+    <strong>📌 Weiterführende Ressourcen:</strong>
+    owasp.org/Top10 &nbsp;·&nbsp; portswigger.net/web-security &nbsp;·&nbsp; developer.mozilla.org/Security
+  </div>
+
+  <div class="page-footer">
+    <span>CyberVault Academy – IT-Sicherheit durch Praxis · Nur für Bildungszwecke</span>
+    <span>Seite 9 / 9</span>
+  </div>
+</div>
+
+</body>
+</html>

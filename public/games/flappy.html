@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FLAPPY CYBER // CyberVault</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Fira+Code&display=swap" rel="stylesheet">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{background:#080c14;display:flex;flex-direction:column;align-items:center;min-height:100vh;font-family:'Fira Code',monospace;color:#e6edf3;overflow:hidden}
+    body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.025) 1px,transparent 1px);background-size:40px 40px;z-index:0;pointer-events:none}
+    .topbar{width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px 24px;background:rgba(8,12,20,.9);border-bottom:1px solid rgba(0,212,255,.15);position:relative;z-index:10}
+    .logo{font-family:'Orbitron',monospace;font-size:.9rem;font-weight:700;color:#00d4ff;text-shadow:0 0 15px rgba(0,212,255,.5);text-decoration:none}
+    .back{font-size:.8rem;color:#8b949e;text-decoration:none;border:1px solid rgba(255,255,255,.1);padding:6px 14px;border-radius:6px;transition:all .2s}
+    .back:hover{color:#00d4ff;border-color:rgba(0,212,255,.4)}
+    .game-area{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:16px}
+    canvas{border:2px solid rgba(0,212,255,.35);border-radius:6px;box-shadow:0 0 40px rgba(0,212,255,.12);max-width:100%;max-height:calc(100vh - 100px)}
+    .hint{font-size:.75rem;color:#484f58;margin-top:10px;text-align:center}
+  </style>
+</head>
+<body>
+<div class="topbar">
+  <a href="/dashboard.html" class="logo">⬡ CyberVault</a>
+  <span style="font-family:'Orbitron',monospace;font-size:.95rem;font-weight:900;letter-spacing:2px;color:#fff">FLAPPY CYBER</span>
+  <a href="/dashboard.html" class="back">← Dashboard</a>
+</div>
+<div class="game-area">
+  <canvas id="c" width="360" height="580"></canvas>
+  <div class="hint">SPACE / Klicken / Tippen zum Fliegen</div>
+</div>
+<script>
+const c=document.getElementById('c'),ctx=c.getContext('2d');
+const W=360,H=580;
+
+// State
+let state='start',score,best=0,frames,bird,pipes,particles;
+
+function reset(){
+  state='start'; score=0; frames=0;
+  bird={x:80,y:H/2,vy:0,r:14,trail:[]};
+  pipes=[]; particles=[];
+}
+
+function flap(){
+  if(state==='start'){state='play';return;}
+  if(state==='dead'){reset();state='play';return;}
+  if(state==='play'){bird.vy=-7.8;spawnParticles(bird.x,bird.y,'#00d4ff',6);}
+}
+
+function spawnParticles(x,y,col,n){
+  for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*4,a:1,col});
+}
+
+const PIPE_W=52,PIPE_GAP=195,PIPE_SPEED=2.0;
+
+function addPipe(){
+  const top=80+Math.random()*(H-PIPE_GAP-160);
+  pipes.push({x:W,top,bottom:top+PIPE_GAP,passed:false});
+}
+
+function collide(p){
+  const bx=bird.x,by=bird.y,br=bird.r-3;
+  if(bx+br>p.x&&bx-br<p.x+PIPE_W){
+    if(by-br<p.top||by+br>p.bottom)return true;
+  }
+  return false;
+}
+
+// Draw helpers
+function glowRect(x,y,w,h,col,blur=15){
+  ctx.save();ctx.shadowColor=col;ctx.shadowBlur=blur;
+  ctx.fillStyle=col;ctx.fillRect(x,y,w,h);
+  ctx.restore();
+}
+
+function drawBg(){
+  // Sky gradient
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#060b14');g.addColorStop(1,'#0d1a2e');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // Stars
+  ctx.fillStyle='rgba(255,255,255,.5)';
+  // (static — seeded by score*0 so they don't move)
+  for(let i=0;i<60;i++){
+    const sx=(i*137.5)%W,sy=(i*97.3)%200;
+    ctx.fillRect(sx,sy,1,1);
+  }
+  // City silhouette
+  ctx.fillStyle='#0d1a2e';
+  const blds=[[0,100,40,200],[50,80,30,230],[90,120,50,220],[150,60,35,250],[195,100,45,210],[250,70,40,240],[300,90,30,220],[340,110,20,200]];
+  blds.forEach(([x,h,w])=>{ctx.fillRect(x,H-h,w,h);});
+  // Ground line
+  ctx.fillStyle='rgba(0,212,255,.15)';ctx.fillRect(0,H-20,W,20);
+  ctx.fillStyle='rgba(0,212,255,.3)';ctx.fillRect(0,H-21,W,2);
+}
+
+function drawBird(){
+  const {x,y,trail}=bird;
+  // Trail
+  trail.forEach((t,i)=>{
+    ctx.globalAlpha=i/trail.length*.4;
+    ctx.fillStyle='#00d4ff';
+    ctx.beginPath();ctx.arc(t.x,t.y,bird.r*(i/trail.length)*.7,0,Math.PI*2);ctx.fill();
+  });
+  ctx.globalAlpha=1;
+  // Body glow
+  ctx.shadowColor='#00d4ff';ctx.shadowBlur=24;
+  ctx.fillStyle='#00d4ff';
+  ctx.beginPath();ctx.arc(x,y,bird.r,0,Math.PI*2);ctx.fill();
+  ctx.shadowBlur=0;
+  // Inner core
+  ctx.fillStyle='#fff';
+  ctx.beginPath();ctx.arc(x,y,bird.r*.45,0,Math.PI*2);ctx.fill();
+  // Eye
+  ctx.fillStyle='#080c14';
+  ctx.beginPath();ctx.arc(x+5,y-3,3,0,Math.PI*2);ctx.fill();
+  // Wing
+  const wingY=y+Math.sin(frames*.25)*4;
+  ctx.fillStyle='rgba(0,212,255,.6)';
+  ctx.beginPath();ctx.ellipse(x-8,wingY,10,5,-.4,0,Math.PI*2);ctx.fill();
+}
+
+function drawPipe(p){
+  // Cap glows
+  const col='#7c3aed';
+  // Top pipe
+  glowRect(p.x,0,PIPE_W,p.top,col,12);
+  ctx.fillStyle='rgba(255,255,255,.08)';ctx.fillRect(p.x,0,4,p.top);
+  glowRect(p.x-4,p.top-18,PIPE_W+8,18,'#9b59b6',15);
+  // Bottom pipe
+  glowRect(p.x,p.bottom,PIPE_W,H-p.bottom,col,12);
+  ctx.fillStyle='rgba(255,255,255,.08)';ctx.fillRect(p.x,p.bottom,4,H-p.bottom);
+  glowRect(p.x-4,p.bottom,PIPE_W+8,18,'#9b59b6',15);
+  // Gap glow
+  ctx.fillStyle='rgba(124,58,237,.06)';ctx.fillRect(p.x,p.top,PIPE_W,PIPE_GAP);
+}
+
+function drawHUD(){
+  if(state==='play'||state==='dead'){
+    ctx.shadowColor='#fff';ctx.shadowBlur=10;
+    ctx.fillStyle='#fff';ctx.font='bold 38px Orbitron,monospace';ctx.textAlign='center';
+    ctx.fillText(score,W/2,60);
+    ctx.shadowBlur=0;
+    ctx.fillStyle='rgba(255,255,255,.4)';ctx.font='12px Fira Code,monospace';
+    ctx.fillText('BEST: '+best,W/2,80);
+    ctx.textAlign='left';
+  }
+  if(state==='start'){
+    ctx.fillStyle='rgba(8,12,20,.7)';ctx.fillRect(0,0,W,H);
+    ctx.shadowColor='#00d4ff';ctx.shadowBlur=30;
+    ctx.fillStyle='#00d4ff';ctx.font='bold 32px Orbitron,monospace';ctx.textAlign='center';
+    ctx.fillText('FLAPPY CYBER',W/2,H/2-40);
+    ctx.shadowBlur=0;
+    ctx.fillStyle='#8b949e';ctx.font='14px Fira Code,monospace';
+    ctx.fillText('[ SPACE / KLICKEN ]',W/2,H/2+10);
+    ctx.textAlign='left';
+  }
+  if(state==='dead'){
+    ctx.fillStyle='rgba(8,12,20,.65)';ctx.fillRect(0,0,W,H);
+    ctx.shadowColor='#ff4444';ctx.shadowBlur=20;
+    ctx.fillStyle='#ff4444';ctx.font='bold 28px Orbitron,monospace';ctx.textAlign='center';
+    ctx.fillText('SYSTEM CRASH',W/2,H/2-50);
+    ctx.shadowBlur=0;
+    ctx.fillStyle='#fff';ctx.font='bold 18px Orbitron,monospace';
+    ctx.fillText('SCORE: '+score,W/2,H/2-10);
+    if(score===best&&score>0){ctx.fillStyle='#ffd700';ctx.fillText('NEW BEST!',W/2,H/2+20);}
+    ctx.fillStyle='#8b949e';ctx.font='13px Fira Code,monospace';
+    ctx.fillText('SPACE / KLICKEN = RETRY',W/2,H/2+55);
+    ctx.textAlign='left';
+  }
+}
+
+function update(){
+  if(state!=='play')return;
+  frames++;
+  // Bird physics
+  bird.vy+=.36; bird.y+=bird.vy;
+  bird.trail.push({x:bird.x,y:bird.y});
+  if(bird.trail.length>12)bird.trail.shift();
+  // Pipes
+  if(frames%110===0)addPipe();
+  pipes.forEach(p=>{
+    p.x-=PIPE_SPEED;
+    if(!p.passed&&p.x+PIPE_W<bird.x){p.passed=true;score++;spawnParticles(bird.x,bird.y,'#00ff88',8);}
+    if(collide(p)||bird.y+bird.r>H-20||bird.y-bird.r<0){
+      state='dead';if(score>best)best=score;
+      spawnParticles(bird.x,bird.y,'#ff4444',20);
+    }
+  });
+  pipes=pipes.filter(p=>p.x+PIPE_W>-10);
+  // Particles
+  particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a-=.06;p.vy+=.2;});
+  particles=particles.filter(p=>p.a>0);
+}
+
+function drawParticles(){
+  particles.forEach(p=>{
+    ctx.globalAlpha=p.a;
+    ctx.fillStyle=p.col;
+    ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();
+  });
+  ctx.globalAlpha=1;
+}
+
+function loop(){
+  update();
+  drawBg();
+  pipes.forEach(drawPipe);
+  drawBird();
+  drawParticles();
+  drawHUD();
+  requestAnimationFrame(loop);
+}
+
+reset();
+loop();
+
+document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();flap();}});
+c.addEventListener('click',flap);
+c.addEventListener('touchstart',e=>{e.preventDefault();flap();},{passive:false});
+</script>
+</body>
+</html>

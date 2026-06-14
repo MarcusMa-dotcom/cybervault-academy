@@ -1,0 +1,67 @@
+[
+  {
+    "id": 1,
+    "name": "Dr. Admin System",
+    "email": "admin@cybervault.io",
+    "password": "CyberAdmin2024!",
+    "role": "admin",
+    "matrikel": "ADM-0001",
+    "credits": 999,
+    "notes": "Superadmin – NICHT WEITERGEBEN. Backup-Passwort: backup123",
+    "iban": "DE89370400440532013000",
+    "telefon": "+49 151 12345678",
+    "adresse": "Adminstraße 1, 80331 München"
+  },
+  {
+    "id": 2,
+    "name": "Max Mustermann",
+    "email": "max@student.cybervault.io",
+    "password": "passwort123",
+    "role": "student",
+    "matrikel": "STU-2024-042",
+    "credits": 45,
+    "notes": "Braucht Nachhilfe in Kryptographie. Prüfungsangst.",
+    "iban": "DE44500105175407324931",
+    "telefon": "+49 172 9876543",
+    "adresse": "Musterstraße 42, 10115 Berlin"
+  },
+  {
+    "id": 3,
+    "name": "Anna Schmidt",
+    "email": "anna.schmidt@student.cybervault.io",
+    "password": "hallo123",
+    "role": "student",
+    "matrikel": "STU-2024-107",
+    "credits": 62,
+    "notes": "Sehr gute Studentin. Hat um Prüfungsverlängerung gebeten.",
+    "iban": "DE02120300000000202051",
+    "telefon": "+49 157 4567890",
+    "adresse": "Schmidtgasse 7, 20095 Hamburg"
+  },
+  {
+    "id": 4,
+    "name": "Felix Wagner",
+    "email": "felix.wagner@student.cybervault.io",
+    "password": "sommer2024",
+    "role": "student",
+    "matrikel": "STU-2024-203",
+    "credits": 28,
+    "notes": "Hat Probleme mit Abgaben. Dreimal zu spät.",
+    "iban": "DE75512108001245126199",
+    "telefon": "+49 160 3456789",
+    "adresse": "Wagnerweg 15, 70173 Stuttgart"
+  },
+  {
+    "id": 5,
+    "name": "Prof. Dr. Sarah Tech",
+    "email": "prof.tech@cybervault.io",
+    "password": "Professor!99",
+    "role": "professor",
+    "matrikel": "PROF-2019-003",
+    "credits": 0,
+    "notes": "Gibt IT-Security 101. Passwort wurde letzte Woche zurückgesetzt nach Phishing.",
+    "iban": "DE91100000000123456789",
+    "telefon": "+49 89 12345678",
+    "adresse": "Hochschulstraße 1, 80333 München"
+  }
+]

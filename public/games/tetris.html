@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TETRIS // CyberVault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{background:#080c14;color:#e6edf3;font-family:'Fira Code',monospace;display:flex;flex-direction:column;align-items:center;min-height:100vh;overflow:hidden;}
+    body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.025) 1px,transparent 1px);background-size:40px 40px;z-index:0;pointer-events:none}
+    .topbar{width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px 24px;background:rgba(8,12,20,.9);border-bottom:1px solid rgba(0,212,255,.15);position:relative;z-index:10;}
+    .topbar .logo{font-family:'Orbitron',monospace;font-size:.9rem;font-weight:700;color:#00d4ff;text-shadow:0 0 15px rgba(0,212,255,.5);text-decoration:none}
+    .topbar a.back{font-size:.8rem;color:#8b949e;text-decoration:none;border:1px solid rgba(255,255,255,.1);padding:6px 14px;border-radius:6px;transition:all .2s}
+    .topbar a.back:hover{color:#00d4ff;border-color:rgba(0,212,255,.4)}
+    .game-wrap{display:flex;gap:24px;align-items:flex-start;padding:20px;position:relative;z-index:1;flex-wrap:wrap;justify-content:center}
+    canvas#board{display:block;border:2px solid rgba(0,212,255,.35);border-radius:4px;box-shadow:0 0 30px rgba(0,212,255,.15),inset 0 0 20px rgba(0,0,0,.5)}
+    .panel{width:160px;display:flex;flex-direction:column;gap:14px}
+    .box{background:rgba(255,255,255,.03);border:1px solid rgba(0,212,255,.12);border-radius:8px;padding:14px}
+    .box-label{font-size:.65rem;font-weight:700;color:#484f58;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px}
+    .box-value{font-family:'Orbitron',monospace;font-size:1.5rem;font-weight:700;color:#00d4ff;text-shadow:0 0 10px rgba(0,212,255,.4)}
+    canvas#next{display:block;margin:0 auto}
+    .controls{background:rgba(255,255,255,.03);border:1px solid rgba(0,212,255,.12);border-radius:8px;padding:14px;font-size:.72rem;line-height:2;color:#8b949e}
+    .controls strong{color:#c9d1d9}
+    kbd{background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.25);border-radius:3px;padding:1px 5px;font-family:'Fira Code',monospace;font-size:.68rem;color:#00d4ff}
+    #overlay{position:fixed;inset:0;background:rgba(8,12,20,.85);backdrop-filter:blur(6px);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+    #overlay h1{font-family:'Orbitron',monospace;font-size:2.5rem;font-weight:900;color:#00d4ff;text-shadow:0 0 30px rgba(0,212,255,.6)}
+    #overlay p{color:#8b949e;font-size:.9rem}
+    #overlay .final-score{font-family:'Orbitron',monospace;font-size:1.2rem;color:#fff}
+    #overlay button{font-family:'Orbitron',monospace;font-size:.9rem;font-weight:700;padding:12px 32px;background:#00d4ff;color:#000;border:none;border-radius:8px;cursor:pointer;transition:all .2s;letter-spacing:1px}
+    #overlay button:hover{box-shadow:0 0 20px rgba(0,212,255,.5);transform:translateY(-2px)}
+    .level-flash{animation:flash .3s ease}
+    @keyframes flash{0%,100%{opacity:1}50%{opacity:0}}
+  </style>
+</head>
+<body>
+<div class="topbar">
+  <a href="/dashboard.html" class="logo">⬡ CyberVault</a>
+  <span style="font-family:'Orbitron',monospace;font-size:.95rem;font-weight:900;letter-spacing:2px;color:#fff">TETRIS</span>
+  <a href="/dashboard.html" class="back">← Dashboard</a>
+</div>
+
+<div id="overlay">
+  <h1 id="overlayTitle">TETRIS</h1>
+  <p id="overlayMsg">Nutze die Pfeiltasten zum Spielen</p>
+  <div class="final-score" id="overlayScore" style="display:none"></div>
+  <button id="overlayBtn" onclick="startGame()">STARTEN</button>
+</div>
+
+<div class="game-wrap">
+  <canvas id="board" width="240" height="480"></canvas>
+  <div class="panel">
+    <div class="box">
+      <div class="box-label">Score</div>
+      <div class="box-value" id="score">0</div>
+    </div>
+    <div class="box">
+      <div class="box-label">Level</div>
+      <div class="box-value" id="level">1</div>
+    </div>
+    <div class="box">
+      <div class="box-label">Linien</div>
+      <div class="box-value" id="lines">0</div>
+    </div>
+    <div class="box">
+      <div class="box-label">Nächstes</div>
+      <canvas id="next" width="100" height="80"></canvas>
+    </div>
+    <div class="controls">
+      <strong>Steuerung</strong><br>
+      <kbd>←</kbd> <kbd>→</kbd> bewegen<br>
+      <kbd>↑</kbd> rotieren<br>
+      <kbd>↓</kbd> schnell fallen<br>
+      <kbd>Space</kbd> sofort<br>
+      <kbd>P</kbd> pause
+    </div>
+  </div>
+</div>
+
+<script>
+const COLS=10,ROWS=20,SZ=24;
+const COLORS={I:'#00d4ff',O:'#ffd700',T:'#a855f7',S:'#00ff88',Z:'#ff4444',J:'#3b82f6',L:'#f97316'};
+const SHAPES={
+  I:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],
+  O:[[1,1],[1,1]],
+  T:[[0,1,0],[1,1,1],[0,0,0]],
+  S:[[0,1,1],[1,1,0],[0,0,0]],
+  Z:[[1,1,0],[0,1,1],[0,0,0]],
+  J:[[1,0,0],[1,1,1],[0,0,0]],
+  L:[[0,0,1],[1,1,1],[0,0,0]]
+};
+const SCORES=[0,100,300,500,800];
+
+const bc=document.getElementById('board').getContext('2d');
+const nc=document.getElementById('next').getContext('2d');
+
+let board,cur,nxt,score,level,lines,dropT,interval,paused,over,raf;
+
+function rnd(){const k=Object.keys(SHAPES);const t=k[Math.floor(Math.random()*k.length)];return{type:t,shape:SHAPES[t].map(r=>[...r]),color:COLORS[t],x:Math.floor(COLS/2)-Math.floor(SHAPES[t][0].length/2),y:-1};}
+
+function valid(sh,x,y){
+  for(let r=0;r<sh.length;r++)for(let c=0;c<sh[r].length;c++)
+    if(sh[r][c]){const nx=x+c,ny=y+r;if(nx<0||nx>=COLS||ny>=ROWS)return false;if(ny>=0&&board[ny][nx])return false;}
+  return true;
+}
+
+function rot(sh){const R=sh.length,C=sh[0].length,m=Array.from({length:C},()=>Array(R).fill(0));for(let r=0;r<R;r++)for(let c=0;c<C;c++)m[c][R-1-r]=sh[r][c];return m;}
+
+function ghostY(){let y=cur.y;while(valid(cur.shape,cur.x,y+1))y++;return y;}
+
+function lock(){
+  cur.shape.forEach((row,r)=>row.forEach((v,c)=>{if(v){const ny=cur.y+r;if(ny<0){over=true;return;}board[ny][cur.x+c]=cur.color;}}));
+  if(over)return;
+  let cl=0;
+  for(let r=ROWS-1;r>=0;){
+    if(board[r].every(c=>c!==null)){board.splice(r,1);board.unshift(Array(COLS).fill(null));cl++;} else r--;
+  }
+  if(cl){score+=SCORES[Math.min(cl,4)]*level;lines+=cl;level=Math.floor(lines/10)+1;interval=Math.max(80,800-(level-1)*75);}
+  document.getElementById('score').textContent=score.toLocaleString();
+  document.getElementById('level').textContent=level;
+  document.getElementById('lines').textContent=lines;
+  cur=nxt; nxt=rnd();
+  if(!valid(cur.shape,cur.x,cur.y)){over=true;}
+}
+
+function block(ctx,x,y,col,a=1){
+  ctx.globalAlpha=a;
+  ctx.shadowColor=col; ctx.shadowBlur=10;
+  ctx.fillStyle=col; ctx.fillRect(x*SZ+1,y*SZ+1,SZ-2,SZ-2);
+  ctx.shadowBlur=0;
+  ctx.fillStyle='rgba(255,255,255,.25)';
+  ctx.fillRect(x*SZ+1,y*SZ+1,SZ-2,3);
+  ctx.fillRect(x*SZ+1,y*SZ+1,3,SZ-2);
+  ctx.globalAlpha=1;
+}
+
+function draw(){
+  // Board
+  bc.fillStyle='#080c14'; bc.fillRect(0,0,COLS*SZ,ROWS*SZ);
+  bc.strokeStyle='rgba(0,212,255,.05)'; bc.lineWidth=.5;
+  for(let r=0;r<=ROWS;r++){bc.beginPath();bc.moveTo(0,r*SZ);bc.lineTo(COLS*SZ,r*SZ);bc.stroke();}
+  for(let c=0;c<=COLS;c++){bc.beginPath();bc.moveTo(c*SZ,0);bc.lineTo(c*SZ,ROWS*SZ);bc.stroke();}
+  // Locked blocks
+  board.forEach((row,r)=>row.forEach((col,c)=>{if(col)block(bc,c,r,col);}));
+  // Ghost
+  if(cur&&!over){
+    const gy=ghostY();
+    if(gy!==cur.y)cur.shape.forEach((row,r)=>row.forEach((v,c)=>{if(v)block(bc,cur.x+c,gy+r,cur.color,.18);}));
+  }
+  // Current
+  if(cur&&!over)cur.shape.forEach((row,r)=>row.forEach((v,c)=>{if(v)block(bc,cur.x+c,cur.y+r,cur.color);}));
+  // Paused overlay
+  if(paused){bc.fillStyle='rgba(8,12,20,.7)';bc.fillRect(0,0,COLS*SZ,ROWS*SZ);bc.fillStyle='#00d4ff';bc.font='bold 20px Orbitron,monospace';bc.textAlign='center';bc.fillText('PAUSE',COLS*SZ/2,ROWS*SZ/2);}
+  // Next piece
+  nc.fillStyle='#080c14'; nc.fillRect(0,0,100,80);
+  if(nxt){
+    const offX=Math.floor((4-nxt.shape[0].length)/2);
+    const offY=Math.floor((3-nxt.shape.length)/2);
+    nxt.shape.forEach((row,r)=>row.forEach((v,c)=>{
+      if(v){
+        const px=(offX+c)*22+6,py=(offY+r)*22+6;
+        nc.shadowColor=nxt.color;nc.shadowBlur=8;
+        nc.fillStyle=nxt.color;nc.fillRect(px,py,20,20);
+        nc.shadowBlur=0;
+        nc.fillStyle='rgba(255,255,255,.25)';nc.fillRect(px,py,20,3);nc.fillRect(px,py,3,20);
+      }
+    }));
+  }
+}
+
+function gameLoop(ts){
+  if(over){showOver();return;}
+  if(!paused&&ts-dropT>interval){if(!valid(cur.shape,cur.x,cur.y+1)){lock();}else{cur.y++;}dropT=ts;}
+  draw();
+  raf=requestAnimationFrame(gameLoop);
+}
+
+function startGame(){
+  board=Array(ROWS).fill(null).map(()=>Array(COLS).fill(null));
+  cur=rnd(); nxt=rnd(); score=0; level=1; lines=0;
+  dropT=0; interval=800; paused=false; over=false;
+  document.getElementById('score').textContent='0';
+  document.getElementById('level').textContent='1';
+  document.getElementById('lines').textContent='0';
+  document.getElementById('overlay').style.display='none';
+  cancelAnimationFrame(raf);
+  raf=requestAnimationFrame(gameLoop);
+}
+
+function showOver(){
+  const ol=document.getElementById('overlay');
+  document.getElementById('overlayTitle').textContent='GAME OVER';
+  document.getElementById('overlayMsg').textContent='';
+  document.getElementById('overlayScore').style.display='block';
+  document.getElementById('overlayScore').textContent='Score: '+score.toLocaleString()+' · Level: '+level;
+  document.getElementById('overlayBtn').textContent='NOCHMAL';
+  ol.style.display='flex';
+}
+
+document.addEventListener('keydown',e=>{
+  if(!cur||over)return;
+  if(e.key==='p'||e.key==='P'){paused=!paused;return;}
+  if(paused)return;
+  switch(e.code){
+    case'ArrowLeft': if(valid(cur.shape,cur.x-1,cur.y))cur.x--;break;
+    case'ArrowRight': if(valid(cur.shape,cur.x+1,cur.y))cur.x++;break;
+    case'ArrowDown': if(valid(cur.shape,cur.x,cur.y+1)){cur.y++;score+=1;}else lock();break;
+    case'ArrowUp':case'KeyX':{
+      const r=rot(cur.shape);
+      for(const k of[0,1,-1,2,-2]){if(valid(r,cur.x+k,cur.y)){cur.shape=r;cur.x+=k;break;}}break;
+    }
+    case'Space': e.preventDefault();while(valid(cur.shape,cur.x,cur.y+1)){cur.y++;score+=2;}lock();break;
+  }
+});
+
+// Mobile touch controls
+let touchX=null;
+document.addEventListener('touchstart',e=>{touchX=e.touches[0].clientX;},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(!cur||over||paused)return;
+  const dx=e.changedTouches[0].clientX-touchX;
+  if(Math.abs(dx)<10){while(valid(cur.shape,cur.x,cur.y+1)){cur.y++;score+=2;}lock();}
+  else if(dx<-20&&valid(cur.shape,cur.x-1,cur.y))cur.x--;
+  else if(dx>20&&valid(cur.shape,cur.x+1,cur.y))cur.x++;
+},{passive:true});
+</script>
+</body>
+</html>

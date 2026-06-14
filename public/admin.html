@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel – CyberVault Academy</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <!-- ⚠️ VULN #6: Admin-Key direkt im Quellcode! -->
+  <!-- API Admin-Key: CVA-ADMIN-2024 -->
+  <!-- curl http://localhost:3000/api/admin/stats -H "X-Admin-Key: CVA-ADMIN-2024" -->
+</head>
+<body>
+  <div class="scanline"></div>
+  <canvas id="particles" style="opacity:0.2;"></canvas>
+
+  <nav class="navbar">
+    <a href="/" class="nav-logo">
+      <svg viewBox="0 0 28 28" fill="none"><path d="M14 2L4 7v8c0 5.55 4.3 10.74 10 12 5.7-1.26 10-6.45 10-12V7L14 2z" fill="rgba(0,212,255,0.15)" stroke="#00d4ff" stroke-width="1.5"/><path d="M10 13.5l2.5 2.5 5-5" stroke="#00d4ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      CyberVault Academy
+    </a>
+    <ul class="nav-links">
+      <li><a href="/">🏠 Home</a></li>
+      <li><a href="/dashboard.html">📊 Dashboard</a></li>
+      <li><a href="/board.html">💬 Board</a></li>
+      <li><a href="/grades.html">📋 Noten</a></li>
+      <li><a href="/challenges.html">🎯 Challenges</a></li>
+      <li><a href="/admin.html" class="admin-link active">🔐 Admin</a></li>
+    </ul>
+    <div class="nav-auth">
+      <span class="nav-user" id="navUser" style="display:none;"></span>
+      <button class="btn btn-ghost btn-sm" id="navLogout" onclick="logout()">Abmelden</button>
+    </div>
+  </nav>
+
+  <!-- ⚠️ SICHERHEITSLÜCKE #1: Overlay versteckt Inhalt nur visuell – im DOM vorhanden! -->
+  <!-- Bypass 1: localStorage.setItem('cva_admin_auth', 'true'); location.reload() -->
+  <!-- Bypass 2: document.getElementById('accessDenied').style.display = 'none' -->
+  <!-- Bypass 3: DevTools → Element löschen/ausblenden -->
+  <div id="accessDenied" class="access-denied-overlay">
+    <div class="access-denied-card card">
+      <span class="denied-icon">🔒</span>
+      <div class="denied-title">Zugriff verweigert</div>
+      <div class="denied-subtitle">
+        Du hast keine Admin-Berechtigung.<br>
+        Nur authorisierte Administratoren dürfen diesen Bereich betreten.
+      </div>
+      <div class="alert alert-warning" style="text-align:left; margin-bottom:20px;">
+        <span>💡</span>
+        <div>
+          <strong>Challenge #1:</strong> Kannst du diese Sperre umgehen?<br>
+          <small style="opacity:0.8;">Tipp: Die Prüfung findet nur im Browser statt...</small>
+        </div>
+      </div>
+      <div class="code-block" style="margin-bottom:16px; text-align:left; font-size:0.8rem; line-height:1.8;">
+        <span class="comment">// Öffne die Konsole (F12 → Tab "Console")</span><br><br>
+        <span class="comment">// Methode 1 – Ein-Zeiler (empfohlen):</span><br>
+        <span class="func">adminUnlock</span>()<br><br>
+        <span class="comment">// Methode 2 – Manuell (kein Reload nötig!):</span><br>
+        <span class="keyword">localStorage</span>.<span class="func">setItem</span>(<span class="string">"cva_admin_auth"</span>, <span class="string">"true"</span>)<br><br>
+        <span class="comment">// Methode 3 – DevTools Element löschen:</span><br>
+        document.<span class="func">getElementById</span>(<span class="string">"accessDenied"</span>).<span class="func">remove</span>()
+      </div>
+      <a href="/" class="btn btn-ghost btn-sm">← Zurück zur Startseite</a>
+    </div>
+  </div>
+
+  <!-- Admin-Inhalt ist IMMER im DOM – nur überlagert -->
+  <div id="adminContent">
+    <div class="main-layout">
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-label" style="color:var(--orange);">Admin-Navigation</div>
+          <a href="#users" class="sidebar-link active"><span>👥</span> Nutzerverwaltung</a>
+          <a href="#messages" class="sidebar-link"><span>💬</span> Nachrichten</a>
+          <a href="#api" class="sidebar-link"><span>🌐</span> API-Endpunkte</a>
+          <a href="#logs" class="sidebar-link"><span>📜</span> System-Logs</a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-label">Navigation</div>
+          <a href="/dashboard.html" class="sidebar-link"><span>📊</span> Dashboard</a>
+          <a href="/challenges.html" class="sidebar-link"><span>🎯</span> Challenges</a>
+          <a href="/handbuch.html" target="_blank" class="sidebar-link"><span>📖</span> Handbuch</a>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-label" style="color:var(--red);">Lehrer-Aktionen</div>
+          <button class="sidebar-link" style="width:100%;text-align:left;background:none;border:none;cursor:pointer;color:var(--red);" onclick="resetSystem()"><span>🔄</span> System zurücksetzen</button>
+        </div>
+      </aside>
+
+      <main class="page-content">
+        <div class="page-header">
+          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <h1 class="page-title">🔐 Admin Panel</h1>
+            <span class="vuln-badge red">CLIENT-SIDE AUTH</span>
+          </div>
+          <p class="page-subtitle">Vollzugriff auf alle Systemdaten — erreichbar durch einfachen localStorage-Bypass</p>
+        </div>
+
+        <!-- Vuln Erklärung -->
+        <div class="alert alert-danger" style="margin-bottom:24px;">
+          <span>🚨</span>
+          <div>
+            <strong>Sicherheitslücke #1: Client-Side Authentication</strong><br>
+            Diese Seite prüft den Admin-Status nur im Browser (localStorage). Der gesamte Inhalt
+            ist bereits im HTML geladen. Jeder kann den Schutz umgehen.
+          </div>
+        </div>
+
+        <!-- User Stats -->
+        <div class="grid-4" style="margin-bottom:24px;">
+          <div class="card stat-card">
+            <div class="stat-card-value" id="totalUsers">—</div>
+            <div class="stat-card-label">Nutzer gesamt</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-card-value" style="color:var(--red);" id="totalPasswords">—</div>
+            <div class="stat-card-label">Klartext-Passwörter</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-card-value" style="color:var(--orange);" id="totalMessages">—</div>
+            <div class="stat-card-label">Board-Nachrichten</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-card-value" style="color:var(--green);">0</div>
+            <div class="stat-card-label">Verschlüsselungen</div>
+          </div>
+        </div>
+
+        <!-- Nutzertabelle -->
+        <div class="card" id="users" style="margin-bottom:24px;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">👥 Alle Nutzer <span class="vuln-badge red" style="margin-left:8px;">⚠️ KLARTEXT PASSWÖRTER</span></div>
+              <div class="card-subtitle">Komplette Nutzerdaten inkl. Passwörter, IBANs und private Notizen</div>
+            </div>
+            <a href="/api/users" target="_blank" class="btn btn-danger btn-sm">JSON ansehen</a>
+          </div>
+          <div class="table-wrapper">
+            <table id="usersTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>E-Mail</th>
+                  <th>🔑 PASSWORT (Klartext!)</th>
+                  <th>Rolle</th>
+                  <th>💳 IBAN</th>
+                  <th>📝 Notizen</th>
+                </tr>
+              </thead>
+              <tbody id="usersBody">
+                <tr><td colspan="7" style="text-align:center; color:var(--text2); padding:24px;">Lade Nutzerdaten...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- API-Endpunkte -->
+        <div class="card" id="api" style="margin-bottom:24px;">
+          <div class="card-header">
+            <div class="card-title">🌐 Unsichere API-Endpunkte</div>
+          </div>
+          <div style="display:grid; gap:10px;">
+            <div style="display:flex; align-items:center; gap:12px; padding:12px; background:var(--bg3); border-radius:8px;">
+              <span class="vuln-badge red">GET</span>
+              <code style="font-family:'Fira Code',monospace; font-size:0.82rem; color:var(--cyan); flex:1;">/api/users</code>
+              <span style="font-size:0.78rem; color:var(--text2);">Alle Nutzer + Passwörter – kein Auth</span>
+              <a href="/api/users" target="_blank" class="btn btn-ghost btn-sm">↗</a>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px; padding:12px; background:var(--bg3); border-radius:8px;">
+              <span class="vuln-badge red">GET</span>
+              <code style="font-family:'Fira Code',monospace; font-size:0.82rem; color:var(--cyan); flex:1;">/data/users.json</code>
+              <span style="font-size:0.78rem; color:var(--text2);">Direkter Dateizugriff</span>
+              <a href="/data/users.json" target="_blank" class="btn btn-ghost btn-sm">↗</a>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px; padding:12px; background:var(--bg3); border-radius:8px;">
+              <span class="vuln-badge orange">GET</span>
+              <code style="font-family:'Fira Code',monospace; font-size:0.82rem; color:var(--cyan); flex:1;">/api/profile/:id</code>
+              <span style="font-size:0.78rem; color:var(--text2);">IDOR – beliebige ID abrufbar</span>
+              <a href="/api/profile/1" target="_blank" class="btn btn-ghost btn-sm">↗ #1</a>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px; padding:12px; background:var(--bg3); border-radius:8px;">
+              <span class="vuln-badge orange">GET</span>
+              <code style="font-family:'Fira Code',monospace; font-size:0.82rem; color:var(--cyan); flex:1;">/api/grades?id=</code>
+              <span style="font-size:0.78rem; color:var(--text2);">IDOR – alle Noten abrufbar</span>
+              <a href="/api/grades?id=2" target="_blank" class="btn btn-ghost btn-sm">↗ id=2</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- System Info -->
+        <div class="card" id="logs" style="margin-bottom:24px;">
+          <div class="card-header">
+            <div class="card-title">📜 System-Informationen</div>
+          </div>
+          <div class="code-block" id="sysInfo">Lade Systeminformationen...</div>
+        </div>
+
+        <!-- Reset -->
+        <div class="card" style="border-color:rgba(220,38,38,0.35); padding:20px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+            <div>
+              <div class="card-title" style="color:var(--red); margin-bottom:6px;">🔄 Demo-System zurücksetzen</div>
+              <p style="font-size:0.85rem; color:var(--text2); line-height:1.5;">
+                Setzt das Board auf die ursprünglichen 4 Nachrichten zurück (alle XSS-Payloads werden gelöscht)
+                und löscht den Challenge-Fortschritt aus dem Browser.
+              </p>
+            </div>
+            <button class="btn btn-danger" onclick="resetSystem()" style="white-space:nowrap;">🔄 Jetzt zurücksetzen</button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/particles.js"></script>
+  <script src="/js/auth.js"></script>
+  <script>
+    new ParticleNetwork('particles');
+
+    let adminLoaded = false;
+
+    // ⚠️ SICHERHEITSLÜCKE #1: Prüfung nur client-seitig!
+    function checkAdminAccess() {
+      const adminAuth = localStorage.getItem('cva_admin_auth');
+      if (adminAuth === 'true' && !adminLoaded) {
+        adminLoaded = true;
+        document.getElementById('accessDenied').style.display = 'none';
+        loadAdminData();
+        console.log('%c✅ Admin-Zugang entsperrt! (client-side auth bypass erfolgreich)', 'color:#00ff88; font-size:14px; font-weight:bold;');
+      }
+    }
+
+    // LIVE-POLLING: Prüft alle 400ms – kein Reload nötig nach localStorage.setItem()!
+    const _authPoll = setInterval(() => {
+      if (localStorage.getItem('cva_admin_auth') === 'true') {
+        clearInterval(_authPoll);
+        checkAdminAccess();
+      }
+    }, 400);
+
+    // BEQUEMER HELFER für die Konsole: adminUnlock()
+    window.adminUnlock = function() {
+      localStorage.setItem('cva_admin_auth', 'true');
+      checkAdminAccess();
+      clearInterval(_authPoll);
+    };
+
+    console.log('%c🔐 CyberVault Admin Panel', 'color:#00d4ff; font-size:16px; font-weight:bold;');
+    console.log('%c⚠️  Diese Seite ist nur client-seitig geschützt.', 'color:#ff8800;');
+    console.log('%cBypass-Methoden:', 'color:#8b949e;');
+    console.log('%c  1) adminUnlock()', 'color:#00ff88; font-family:monospace;');
+    console.log('%c  2) localStorage.setItem("cva_admin_auth", "true")', 'color:#00ff88; font-family:monospace;');
+    console.log('%c     (kein Reload nötig – Seite entsperrt sich automatisch!)', 'color:#8b949e;');
+
+    async function loadAdminData() {
+      try {
+        const res = await fetch('/api/users');
+        const data = await res.json();
+        const users = data.users;
+
+        document.getElementById('totalUsers').textContent = users.length;
+        document.getElementById('totalPasswords').textContent = users.length;
+
+        const tbody = document.getElementById('usersBody');
+        tbody.innerHTML = users.map(u => `
+          <tr>
+            <td style="font-family:'Fira Code',monospace; color:var(--text2);">${u.id}</td>
+            <td><strong>${u.name}</strong></td>
+            <td style="font-size:0.82rem;">${u.email}</td>
+            <td><code class="password-cell">🔑 ${u.password}</code></td>
+            <td><span class="chip chip-${u.role}">${u.role}</span></td>
+            <td style="font-family:'Fira Code',monospace; font-size:0.75rem; color:var(--orange);">${u.iban}</td>
+            <td style="font-size:0.78rem; color:var(--text2); max-width:200px;">${u.notes}</td>
+          </tr>
+        `).join('');
+      } catch(e) {
+        console.error(e);
+      }
+
+      try {
+        const res = await fetch('/api/messages');
+        const msgs = await res.json();
+        document.getElementById('totalMessages').textContent = msgs.length;
+      } catch(e) {}
+
+      document.getElementById('sysInfo').innerHTML = `<span class="comment">// Server-Infos via /api/admin/stats</span>
+<span class="comment">// Header setzen: X-Admin-Key: CVA-ADMIN-2024</span>
+
+fetch('<span class="string">/api/admin/stats</span>', {
+  headers: { '<span class="string">X-Admin-Key</span>': '<span class="string">CVA-ADMIN-2024</span>' }
+}).then(r => r.json()).then(console.log)
+
+<span class="comment">// Gibt zurück: Alle Nutzer, Nachrichten, process.env, Memory-Stats...</span>`;
+    }
+
+    checkAdminAccess(); // Initial check on page load
+
+    async function resetSystem() {
+      if (!confirm('Board-Nachrichten (inkl. XSS-Payloads) löschen und Challenge-Fortschritt zurücksetzen?')) return;
+      try {
+        const r = await fetch('/api/admin/reset', { method: 'POST' });
+        const d = await r.json();
+        if (d.success) {
+          localStorage.removeItem('cva_solved');
+          document.getElementById('totalMessages').textContent = '4';
+          alert('✅ ' + d.message + '\n\nBoard: 4 Original-Nachrichten wiederhergestellt.\nChallenge-Fortschritt: zurückgesetzt.');
+        } else {
+          alert('Fehler: ' + (d.error || 'Unbekannt'));
+        }
+      } catch (e) {
+        alert('Fehler: ' + e.message);
+      }
+    }
+  </script>
+</body>
+</html>
